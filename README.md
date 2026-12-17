@@ -71,7 +71,22 @@ Requisitos na VPS: Docker com o plugin Compose e um domínio apontando para o IP
 
    Com Nginx, use `proxy_pass http://127.0.0.1:3000;`, mantenha o cabeçalho `Host` original e habilite WebSocket (`Upgrade` e `Connection`).
 
-### Atualizar para uma nova versão
+### Deploy automático (GitHub Actions)
+
+O workflow `.github/workflows/deploy.yml` roda checagem de tipos, testes e build em todo push e PR. Em push na `main` (ou ao rodar manualmente em **Actions > CI e deploy > Run workflow**), ele envia o código para a VPS por SSH e sobe com Docker Compose. O site fica em https://vertice.chorstconsult.com.br.
+
+Configuração única:
+
+1. **DNS:** crie um registro `A` de `vertice.chorstconsult.com.br` para `209.50.241.25`.
+2. **VPS:** como root, rode `bash deploy/setup-vps.sh` (ou `curl -fsSL https://raw.githubusercontent.com/Chorst09/ITSM_Vertice/main/deploy/setup-vps.sh | bash`). Ele instala Docker e Caddy (HTTPS automático), cria `/opt/vertice/.env` com senhas geradas e mostra a senha inicial do usuário Master.
+3. **Chave de deploy:** na sua máquina, `ssh-keygen -t ed25519 -f vertice_deploy -N ""` e adicione `vertice_deploy.pub` em `/root/.ssh/authorized_keys` da VPS.
+4. **GitHub** (Settings > Secrets and variables > Actions):
+   - Secrets: `VPS_HOST` = `209.50.241.25`, `VPS_USER` = `root`, `VPS_SSH_KEY` = conteúdo de `vertice_deploy` (chave privada). Opcionais: `VPS_PORT`, `VPS_KNOWN_HOSTS` (saída de `ssh-keyscan 209.50.241.25`).
+   - Variable: `DEPLOY_ENABLED` = `true`. Sem ela o deploy fica desligado e só o CI roda.
+
+O deploy nunca sobrescreve o `.env` nem os dados da VPS; o banco e os anexos ficam em volumes do Docker.
+
+### Atualizar manualmente
 
 ```bash
 git pull
