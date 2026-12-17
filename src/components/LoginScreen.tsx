@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import {
+  Building2,
   Eye,
   EyeOff,
+  Headphones,
+  KeyRound,
   Lock,
   Mail,
   Moon,
+  ShieldCheck,
   Sun,
+  UserCheck,
 } from 'lucide-react';
 import { useItsm } from '../context/ItsmContext';
-import { LoginHeroPanel } from './login/LoginHeroPanel';
 
 interface LoginScreenProps {
   darkMode: boolean;
@@ -125,13 +129,66 @@ export function LoginScreen({
       {/* Conteúdo central */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Painel de abertura em camadas (perfis de acesso no rodapé) */}
-          <div className="lg:col-span-6 order-2 lg:order-1">
-            <LoginHeroPanel />
-          </div>
+          {/* Painel de arquitetura RBAC e escopo multi-empresa */}
+          <section className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <ShieldCheck className="w-4 h-4" />
+                Controle de Acesso Corporativo (RBAC)
+              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Acesso isolado por perfil, empresa Matriz e Filiais
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Cada sessão recebe permissões validadas no servidor de acordo com o vínculo organizacional do usuário autenticado.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-50/80 dark:bg-slate-950/50 p-3.5 space-y-1">
+                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                  <KeyRound className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                  Dono do Sistema (Master)
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Visão global de todas as empresas, matrizes, filiais, administração geral e credenciais.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-50/80 dark:bg-slate-950/50 p-3.5 space-y-1">
+                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                  <Building2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  Administrador (Matriz & Filiais)
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Gerencia exclusivamente sua empresa Matriz, suas Filiais vinculadas, contratos e usuários.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-50/80 dark:bg-slate-950/50 p-3.5 space-y-1">
+                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                  <Headphones className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  Usuário Técnico
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Abertura e atendimento de chamados, monitoramento de ativos, CMDB, mudanças e base técnica.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-50/80 dark:bg-slate-950/50 p-3.5 space-y-1">
+                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                  <UserCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  Cliente / Solicitante
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Portal exclusivo para abrir chamados no catálogo, acompanhar prazos de SLA e avaliar CSAT.
+                </p>
+              </div>
+            </div>
+          </section>
 
           {/* Card de Login / Configuração Inicial Master */}
-          <section className="lg:col-span-6 order-1 lg:order-2 rounded-2xl border border-slate-200/90 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-6 sm:p-8 flex flex-col justify-center shadow-lg">
+          <section className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-6 sm:p-8 flex flex-col justify-center shadow-lg">
             {masterSetupRequired && (
               <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 p-1 text-xs font-semibold">
                 <button

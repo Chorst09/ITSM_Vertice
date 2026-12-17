@@ -24,11 +24,6 @@ Comandos úteis:
 | `npm run lint` | Checagem de tipos |
 | `npm run build` | Compila o front-end para `dist/` |
 
-## Página do produto e verificação visual
-
-- **`/produto`** é a página pública do Vértice ITSM, feita com a skill **scroll-craft** (em `.claude/skills/scroll-craft`). O motor fica em `src/landing/scrollcraft/` e o brief em `scrollcraft/builds/vertice-produto/BRIEF.md`. As imagens são capturas reais do sistema com dados de demonstração.
-- **Verificação visual:** com o servidor rodando, `npm run visual:check` abre `/produto` e o login no computador, no celular e com movimento reduzido, salva as capturas em `lab/visual/` e falha se houver erro no console, imagem quebrada ou rolagem lateral. Para incluir a sala 3D (tour, foco e a garantia de que a cena parada não desenha nada), defina `VISUAL_EMAIL` e `VISUAL_PASSWORD` de um usuário de teste. Numa máquina nova, rode antes `npx playwright install chromium`.
-
 ## Banco de dados
 
 Com `DATABASE_URL` definido, os dados ficam no PostgreSQL:
