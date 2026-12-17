@@ -1,0 +1,99 @@
+# CI + deploy automático do Vértice ITSM na VPS.
+# - Todo push/PR: checagem de tipos, testes e build.
+# - Push na main (ou execução manual): envia o código para a VPS por SSH e
+#   sobe com Docker Compose. O deploy só roda com a variável de repositório
+#   DEPLOY_ENABLED=true (Settings > Secrets and variables > Actions > Variables).
+name: CI e deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Checagem, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    name: Deploy na VPS
+    needs: ci
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://vertice.chorstconsult.com.br
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER || 'root' }}
+      VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+      APP_DIR: ${{ vars.APP_DIR || '/opt/vertice' }}
+      APP_URL: https://vertice.chorstconsult.com.br
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar chave SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          test -n "$VPS_HOST" || { echo "::error::Defina o secret VPS_HOST"; exit 1; }
+          test -n "$VPS_SSH_KEY" || { echo "::error::Defina o secret VPS_SSH_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" > ~/.ssh/known_hosts
+          fi
+          cat > ~/.ssh/config <<CFG
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USER
+            Port $VPS_PORT
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            ServerAliveInterval 30
+          CFG
+
+      - name: Enviar código para a VPS
+        run: |
+          ssh vps "mkdir -p '$APP_DIR'"
+          # .env, data/ e data-import/ ficam só na VPS e nunca são apagados.
+          rsync -az --delete \
+            --exclude '.git/' --exclude 'node_modules/' --exclude 'dist/' \
+            --exclude '.env' --exclude 'data/' --exclude 'data-import/' \
+            ./ "vps:$APP_DIR/"
+
+      - name: Subir com Docker Compose
+        run: |
+          ssh vps "APP_DIR='$APP_DIR' GIT_SHA='${{ github.sha }}' bash -s" < deploy/remote-deploy.sh
+
+      - name: Verificar se o site responde
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS -o /dev/null "$APP_URL/api/auth/session"; then
+              echo "Site no ar: $APP_URL"; exit 0
+            fi
+            sleep 6
+          done
+          echo "::warning::$APP_URL ainda não respondeu (confira DNS/Caddy). O app foi checado localmente na VPS."
