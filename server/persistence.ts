@@ -4,6 +4,12 @@ import path from 'node:path';
 import { createInitialSeedState } from '../src/data/seedData.ts';
 import { sweepExpiredProcesses } from '../src/services/governanceWorkflow.ts';
 import type { GovernanceAuditEntry, ItsmWorkspaceState } from '../src/types/itsm.ts';
+import {
+  getAuditSummaryFromPostgres,
+  isPostgresEnabled,
+  schedulePersistAudit,
+  schedulePersistWorkspace,
+} from './db/postgres.ts';
 
 const DATA_DIR = path.resolve(process.env['VERTICE_DATA_DIR'] || 'data');
 const WORKSPACE_FILE = path.join(DATA_DIR, 'workspace.json');
@@ -298,24 +304,57 @@ export function getWorkspaceRevision(): number {
 
 export function loadWorkspaceState(): ItsmWorkspaceState {
   if (cachedWorkspace) return cachedWorkspace;
-  ensureDataDirs();
-  try {
-    if (fs.existsSync(WORKSPACE_FILE)) {
-      const content = fs.readFileSync(WORKSPACE_FILE, 'utf8');
-      const parsed = JSON.parse(content) as Partial<ItsmWorkspaceState>;
-      cachedWorkspace = hydrateWithDefaults(parsed);
+  if (!isPostgresEnabled()) {
+    const fromFile = readLegacyWorkspaceFile();
+    if (fromFile) {
+      cachedWorkspace = hydrateWithDefaults(fromFile);
       return cachedWorkspace;
     }
-  } catch (err) {
-    console.error('Falha ao carregar workspace persistido, recriando seed:', err);
   }
   const initial = createInitialSeedState();
   saveWorkspaceState(initial);
-  return initial;
+  return cachedWorkspace ?? initial;
+}
+
+/** Lê o workspace do arquivo JSON (modo arquivo ou importação para o PostgreSQL). */
+export function readLegacyWorkspaceFile(): Partial<ItsmWorkspaceState> | null {
+  try {
+    if (fs.existsSync(WORKSPACE_FILE)) {
+      return JSON.parse(fs.readFileSync(WORKSPACE_FILE, 'utf8')) as Partial<ItsmWorkspaceState>;
+    }
+  } catch (err) {
+    console.error('Falha ao ler workspace em arquivo:', err);
+  }
+  return null;
+}
+
+/** Lê a trilha de auditoria em arquivo (para importação no PostgreSQL). */
+export function readLegacyAuditFile(): GovernanceAuditEntry[] {
+  if (!fs.existsSync(AUDIT_FILE)) return [];
+  const entries: GovernanceAuditEntry[] = [];
+  for (const line of fs.readFileSync(AUDIT_FILE, 'utf8').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    try {
+      entries.push(JSON.parse(trimmed) as GovernanceAuditEntry);
+    } catch {
+      // ignora linha corrompida
+    }
+  }
+  return entries;
+}
+
+/**
+ * Define o workspace em memória sem gravar (usado na inicialização a partir
+ * do PostgreSQL). Retorna o estado normalizado.
+ */
+export function primeWorkspaceCache(state: Partial<ItsmWorkspaceState>): ItsmWorkspaceState {
+  cachedWorkspace = hydrateWithDefaults(state);
+  workspaceRevision += 1;
+  return cachedWorkspace;
 }
 
 export function saveWorkspaceState(nextState: ItsmWorkspaceState): number {
-  ensureDataDirs();
   const normalized = hydrateWithDefaults(nextState);
   const previousAuditIds = new Set(
     (cachedWorkspace?.governanceAuditLogs ?? []).map((a) => a.id)
@@ -323,9 +362,14 @@ export function saveWorkspaceState(nextState: ItsmWorkspaceState): number {
   cachedWorkspace = normalized;
   workspaceRevision += 1;
 
-  const tmpFile = `${WORKSPACE_FILE}.${process.pid}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(normalized, null, 2), 'utf8');
-  fs.renameSync(tmpFile, WORKSPACE_FILE);
+  if (isPostgresEnabled()) {
+    schedulePersistWorkspace(normalized as unknown as Record<string, unknown>);
+  } else {
+    ensureDataDirs();
+    const tmpFile = `${WORKSPACE_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(normalized, null, 2), 'utf8');
+    fs.renameSync(tmpFile, WORKSPACE_FILE);
+  }
 
   const newEntries = normalized.governanceAuditLogs.filter(
     (a) => !previousAuditIds.has(a.id)
@@ -337,8 +381,13 @@ export function saveWorkspaceState(nextState: ItsmWorkspaceState): number {
 }
 
 export function appendAuditEntriesToDisk(entries: GovernanceAuditEntry[]): void {
-  ensureDataDirs();
   if (entries.length === 0) return;
+  if (isPostgresEnabled()) {
+    // O estado guarda a auditoria da mais nova para a mais antiga.
+    schedulePersistAudit(entries.slice().reverse());
+    return;
+  }
+  ensureDataDirs();
   const lines = entries
     .slice()
     .reverse()
@@ -353,6 +402,13 @@ export function readAuditTrailVerification(): {
   fileExists: boolean;
   verifiedAt: string;
 } {
+  if (isPostgresEnabled()) {
+    return {
+      ...getAuditSummaryFromPostgres(),
+      fileExists: true,
+      verifiedAt: new Date().toISOString(),
+    };
+  }
   ensureDataDirs();
   if (!fs.existsSync(AUDIT_FILE)) {
     const ws = loadWorkspaceState();

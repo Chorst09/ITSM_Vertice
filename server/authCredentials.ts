@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ItsmWorkspaceState, UserProfile } from '../src/types/itsm.ts';
+import { isPostgresEnabled, schedulePersistCredentials } from './db/postgres.ts';
 
 const DATA_DIR = path.resolve(process.env['VERTICE_DATA_DIR'] || 'data');
 const CREDENTIALS_FILE = path.join(DATA_DIR, 'auth-credentials.json');
@@ -12,7 +13,7 @@ interface CredentialRecord {
   updatedAt: string;
 }
 
-interface CredentialStoreFile {
+export interface CredentialStoreFile {
   masterClaimedAt: string | null;
   records: Record<string, CredentialRecord>;
 }
@@ -48,7 +49,29 @@ function timingSafeTextEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+// Com PostgreSQL ativo, as credenciais ficam em memória (carregadas na
+// inicialização) e cada alteração é gravada no banco.
+let memoryStore: CredentialStoreFile | null = null;
+
+export function primeCredentialStore(store: CredentialStoreFile): void {
+  memoryStore = structuredClone(store);
+}
+
+/** Lê o arquivo de credenciais (modo arquivo ou importação para o PostgreSQL). */
+export function readLegacyCredentialFile(): CredentialStoreFile | null {
+  if (!fs.existsSync(CREDENTIALS_FILE)) return null;
+  const store = readStoreFile();
+  return Object.keys(store.records).length > 0 || store.masterClaimedAt ? store : null;
+}
+
 function loadStore(): CredentialStoreFile {
+  if (isPostgresEnabled()) {
+    return structuredClone(memoryStore ?? { masterClaimedAt: null, records: {} });
+  }
+  return readStoreFile();
+}
+
+function readStoreFile(): CredentialStoreFile {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   try {
     if (fs.existsSync(CREDENTIALS_FILE)) {
@@ -67,6 +90,11 @@ function loadStore(): CredentialStoreFile {
 }
 
 function saveStore(store: CredentialStoreFile): void {
+  if (isPostgresEnabled()) {
+    memoryStore = structuredClone(store);
+    schedulePersistCredentials(store);
+    return;
+  }
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const tmpFile = `${CREDENTIALS_FILE}.${process.pid}.tmp`;
   fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), 'utf8');

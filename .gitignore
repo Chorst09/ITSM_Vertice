@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Dados locais (modo arquivo): nunca versionar senhas nem dados de clientes
+data/
