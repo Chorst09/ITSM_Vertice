@@ -395,7 +395,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
   };
 
   const renderNavContent = (isCollapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-[#080E11] border-r border-[#18262C] text-slate-300 select-none">
+    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 text-slate-600 dark:bg-[#080E11] dark:border-[#18262C] dark:text-slate-300 select-none">
       <div className="space-y-4 overflow-y-auto pb-3">
         {/* Marca Vértice + Logo da Empresa ao lado do Logo do Sistema */}
         <div className="px-3 pt-3 pb-1 shrink-0">
@@ -404,7 +404,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               isCollapsed
                 ? 'flex-col items-center gap-2 px-2 py-2.5'
                 : 'items-center justify-between gap-2 px-3 py-2.5'
-            } rounded-xl border border-[#18262C] bg-[#0B1216]`}
+            } rounded-xl border border-slate-200 bg-slate-50 dark:border-[#18262C] dark:bg-[#0B1216]`}
           >
             {isCollapsed ? (
               <div className="flex items-center justify-center gap-1">
@@ -433,7 +433,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                 {contextualBranding && (
                   <>
                     <span
-                      className="h-5 w-px bg-white/15 shrink-0"
+                      className="h-5 w-px bg-slate-200 dark:bg-white/15 shrink-0"
                       aria-hidden="true"
                     />
                     <CompanyLogoMark
@@ -446,13 +446,13 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <div className="font-display text-[14px] font-bold tracking-tight text-white whitespace-nowrap truncate leading-tight">
+                  <div className="font-display text-[14px] font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap truncate leading-tight">
                     Vértice ITSM
                   </div>
                   {contextualBranding && (
                     <div
                       title={contextualBranding.company.name}
-                      className="text-[10px] font-medium text-slate-400 truncate leading-tight mt-0.5"
+                      className="text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate leading-tight mt-0.5"
                     >
                       {contextualBranding.company.name}
                     </div>
@@ -465,7 +465,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               type="button"
               onClick={() => setSidebarCollapsed((c) => !c)}
               aria-label={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
-              className="hidden lg:inline-flex rounded-lg p-1.5 text-slate-400 hover:bg-[#101A1F] hover:text-slate-100 transition-colors shrink-0"
+              className="hidden lg:inline-flex rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#101A1F] dark:hover:text-slate-100 transition-colors shrink-0"
             >
               {isCollapsed ? (
                 <PanelLeftOpen className="w-4 h-4" />
@@ -477,7 +477,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-[#101A1F] shrink-0"
+              className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#101A1F] shrink-0"
               aria-label="Fechar menu"
             >
               <X className="w-4 h-4" />
@@ -495,7 +495,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             return (
               <div key={sectionName} className="space-y-0.5">
                 {!isCollapsed && (
-                  <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                  <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
                     {sectionName}
                   </div>
                 )}
@@ -527,20 +527,20 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                         isCollapsed ? 'justify-center px-1.5' : 'justify-between px-3'
                       } gap-3 rounded-lg py-2 text-[13px] transition-colors whitespace-nowrap ${
                         isActive
-                          ? 'bg-white/[0.07] text-white font-semibold'
-                          : 'text-slate-400 font-medium hover:bg-white/[0.04] hover:text-slate-100'
+                          ? 'bg-emerald-50 text-emerald-900 font-semibold dark:bg-white/[0.07] dark:text-white'
+                          : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-slate-100'
                       }`}
                     >
                       {isActive && (
                         <span
                           aria-hidden="true"
-                          className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-emerald-400"
+                          className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-emerald-500 dark:bg-emerald-400"
                         />
                       )}
                       <span className="flex items-center gap-3 min-w-0">
                         <Icon
                           className={`w-[18px] h-[18px] shrink-0 ${
-                            isActive ? 'text-emerald-400' : 'text-slate-500 group-hover:text-slate-300'
+                            isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'
                           }`}
                         />
                         {!isCollapsed && <span className="truncate">{item.label}</span>}
@@ -549,8 +549,8 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                         <span
                           className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums ${
                             isActive
-                              ? 'bg-emerald-400/20 text-emerald-300'
-                              : 'bg-white/[0.06] text-slate-400'
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-300'
+                              : 'bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400'
                           }`}
                         >
                           {count}
@@ -572,7 +572,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
       </div>
 
       {/* Rodapé do Sidebar: Perfil Autenticado, Senha, Logout & Tema */}
-      <div className="border-t border-white/10 dark:border-slate-800/80 p-2.5 space-y-2 shrink-0 relative">
+      <div className="border-t border-slate-200 dark:border-slate-800/80 p-2.5 space-y-2 shrink-0 relative">
         {canSwitchProfile ? (
           <button
             type="button"
@@ -580,15 +580,15 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             title={`Alternar visão de perfil (${activeUser.name})`}
             className={`w-full flex items-center ${
               isCollapsed ? 'justify-center' : ''
-            } gap-2.5 rounded-lg p-2 hover:bg-white/10 text-left transition-colors`}
+            } gap-2.5 rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-white/10 text-left transition-colors`}
           >
             <UserAvatar user={activeUser} size="sm" />
             {!isCollapsed && (
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-white truncate">
+                <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                   {activeUser.name}
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {USER_ROLE_SHORT_LABELS[activeUser.role]} ·{' '}
                   {activeUserCompany
                     ? activeUserCompany.name
@@ -597,7 +597,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               </div>
             )}
             {!isCollapsed && (
-              <UserCog className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              <UserCog className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
             )}
           </button>
         ) : (
@@ -609,10 +609,10 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             <UserAvatar user={activeUser} size="sm" />
             {!isCollapsed && (
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-white truncate">
+                <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                   {activeUser.name}
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {USER_ROLE_SHORT_LABELS[activeUser.role]} ·{' '}
                   {activeUser.role === 'admin' && activeUserCompany
                     ? `${activeUserCompany.name} (Matriz/Filiais)`
@@ -626,8 +626,8 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
         )}
 
         {canSwitchProfile && userSwitcherOpen && (
-          <div className="absolute bottom-32 left-2.5 right-2.5 z-50 max-h-72 overflow-y-auto rounded-xl border border-[#18262C] bg-[#0B1216] p-2 shadow-2xl space-y-1">
-            <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+          <div className="absolute bottom-32 left-2.5 right-2.5 z-50 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white dark:border-[#18262C] dark:bg-[#0B1216] p-2 shadow-2xl space-y-1">
+            <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Alternar Sessão (Acesso Master)
             </div>
             {state.users.map((u) => {
@@ -644,12 +644,12 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                   }}
                   className={`w-full text-left rounded-lg px-2.5 py-2 text-xs transition-colors ${
                     isCurrent
-                      ? 'bg-[#10B981]/20 text-white border border-emerald-400/45'
-                      : 'text-slate-200 hover:bg-[#101A1F]'
+                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 dark:bg-[#10B981]/20 dark:text-white dark:border-emerald-400/45'
+                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#101A1F]'
                   }`}
                 >
                   <div className="font-semibold truncate">{u.name}</div>
-                  <div className="text-[10px] text-slate-400 truncate">
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                     {USER_ROLE_SHORT_LABELS[u.role]} ·{' '}
                     {cli ? cli.name : u.department}
                   </div>
@@ -669,8 +669,8 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               isCollapsed ? 'justify-center' : 'justify-between'
             } gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
               state.shiftStartedAt
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15'
-                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/15'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -698,9 +698,9 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               setPasswordModalOpen(true);
             }}
             title="Alterar minha senha"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:bg-white/10 transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
           >
-            <KeyRound className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <KeyRound className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
             {!isCollapsed && <span>Minha senha</span>}
           </button>
           <button
@@ -708,19 +708,19 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             onClick={() => onToggleDarkMode()}
             title={darkMode ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'}
             aria-label={darkMode ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'}
-            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-slate-200 hover:bg-white/10 transition-colors"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
           >
             {darkMode ? (
               <Sun className="w-3.5 h-3.5 text-amber-300" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-sky-300" />
+              <Moon className="w-3.5 h-3.5 text-sky-600" />
             )}
           </button>
           <button
             type="button"
             onClick={() => void logoutSession()}
             title="Encerrar sessão (Sair)"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-medium text-rose-200 hover:bg-rose-500/20 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             {!isCollapsed && <span>Sair</span>}
