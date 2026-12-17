@@ -725,8 +725,8 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         <th className="py-2.5 px-4">Empresa</th>
-                        <th className="py-2.5 px-4">Nível & Contratos</th>
-                        <th className="py-2.5 px-4">Catálogo, Usuários & Equipes</th>
+                        <th className="py-2.5 px-4">Nível e contratos</th>
+                        <th className="py-2.5 px-4">Recursos</th>
                         <th className="py-2.5 px-4">Status</th>
                         <th className="py-2.5 px-4 text-right">Ações</th>
                       </tr>
@@ -755,7 +755,7 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
                             onClick={() => setManagedClientId(client.id)}
                             className="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition-colors"
                           >
-                            <td className="py-3 px-4">
+                            <td className="py-3 px-4 max-w-[360px]">
                               <div className="flex items-center gap-3 min-w-0">
                                 <CompanyLogoMark
                                   company={client}
@@ -779,7 +779,7 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
                                 </div>
                               </div>
                             </td>
-                            <td className="py-3 px-4">
+                            <td className="py-3 px-4 whitespace-nowrap">
                               <div className="text-slate-800 dark:text-slate-200">
                                 {client.serviceTier}
                               </div>
@@ -788,9 +788,14 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
                                 {formatCurrencyBrl(cMrr)}/mês
                               </div>
                             </td>
-                            <td className="py-3 px-4 text-slate-600 dark:text-slate-300 tabular-nums">
-                              {cCatCount} item(ns) catálogo · {cUsersCount}{' '}
-                              usuário(s) · {cTeamsCount} equipe(s)
+                            <td className="py-3 px-4 text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                              <div>
+                                {cUsersCount} {cUsersCount === 1 ? 'usuário' : 'usuários'} ·{' '}
+                                {cTeamsCount} {cTeamsCount === 1 ? 'equipe' : 'equipes'}
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                {cCatCount} {cCatCount === 1 ? 'item' : 'itens'} no catálogo
+                              </div>
                             </td>
                             <td className="py-3 px-4">
                               <span
@@ -816,7 +821,7 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
                                   className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30"
                                 >
                                   <Edit3 className="w-3 h-3" />
-                                  Configurar Empresa
+                                  Configurar
                                 </button>
                                 {confirmDeleteKey === delKey ? (
                                   <button

@@ -60,6 +60,25 @@ import {
 } from './charts/TicketSlaCharts';
 import { PriorityText, SlaInlineIndicator, StatusText } from './StatusIndicator';
 import { UserAvatar } from './UserAvatar';
+import {
+  buildPeriodKpis,
+  buildTicketHeatmap,
+  buildTicketTrend,
+  formatHoursCompact,
+  type DashboardPeriod,
+} from '../utils/dashboardMetrics';
+import { computeKpiDelta, KpiStatTile } from './charts/KpiStatTile';
+import {
+  AlertTriangle as AlertTriangleIcon,
+  Coins as CoinsIcon,
+  GitPullRequest as GitPullRequestIcon,
+  Inbox as InboxIcon,
+  ServerCrash as ServerCrashIcon,
+  ShieldAlert as ShieldAlertIcon,
+  Star as StarIcon,
+  Target as TargetIcon,
+  Timer as TimerIcon,
+} from 'lucide-react';
 
 interface DashboardModuleProps {
   onNavigateModule: (mod: AppModule) => void;
@@ -72,7 +91,7 @@ type DashboardPerspective =
   | 'tiers'
   | 'queues'
   | 'cmdb_heat';
-type PeriodRange = 'today' | '7d' | '30d' | '90d';
+type PeriodRange = DashboardPeriod;
 type TierFilter = 'all' | 'grp-n1' | 'grp-n2' | 'grp-n3' | 'grp-sec';
 type StatusFilter =
   | 'all'
@@ -749,55 +768,19 @@ export function DashboardModule({
     return [...pool].sort((a, b) => rank[a.bucket] - rank[b.bucket]);
   }, [analyzedSlaTickets, slaStatusFilter]);
 
-  const trendData = useMemo(() => {
-    const extraOpen = Math.max(0, scopedTickets.length - 4);
-    if (period === 'today') {
-      return [
-        { label: '08h', opened: 4, resolved: 3, slaTarget: 5 },
-        { label: '10h', opened: 7 + Math.min(extraOpen, 4), resolved: 6, slaTarget: 6 },
-        { label: '12h', opened: 5, resolved: 6, slaTarget: 6 },
-        { label: '14h', opened: 12, resolved: 9, slaTarget: 10 },
-        { label: '16h', opened: 6, resolved: 8, slaTarget: 7 },
-        { label: '18h', opened: 3, resolved: 5, slaTarget: 4 },
-      ];
-    }
-    if (period === '30d') {
-      return [
-        { label: 'Sem 1', opened: 22, resolved: 20, slaTarget: 21 },
-        { label: 'Sem 2', opened: 26, resolved: 24, slaTarget: 25 },
-        { label: 'Sem 3', opened: 29, resolved: 27, slaTarget: 28 },
-        { label: 'Sem 4', opened: 54 + extraOpen, resolved: 42, slaTarget: 45 },
-        { label: 'Atual', opened: 34, resolved: 31, slaTarget: 32 },
-      ];
-    }
-    if (period === '90d') {
-      return [
-        { label: 'Out', opened: 112, resolved: 108, slaTarget: 110 },
-        { label: 'Nov', opened: 168, resolved: 152, slaTarget: 155 },
-        { label: 'Dez', opened: 128 + extraOpen, resolved: 124, slaTarget: 126 },
-      ];
-    }
-    return [
-      { label: 'Seg', opened: 10, resolved: 9, slaTarget: 10 },
-      { label: 'Ter', opened: 13, resolved: 12, slaTarget: 12 },
-      { label: 'Qua', opened: 9, resolved: 11, slaTarget: 10 },
-      { label: 'Qui', opened: 22, resolved: 17, slaTarget: 18 },
-      { label: 'Sex', opened: 14 + Math.min(extraOpen, 5), resolved: 13, slaTarget: 14 },
-      { label: 'Sáb', opened: 4, resolved: 5, slaTarget: 4 },
-      { label: 'Hoje', opened: scopedTickets.length, resolved: Math.max(1, metrics.resolvedCount), slaTarget: 5 },
-    ];
-  }, [period, scopedTickets.length, metrics.resolvedCount]);
+  // Recalcula no máximo uma vez por minuto (nowMs avança a cada segundo).
+  const nowMinute = Math.floor(nowMs / 60000);
+  const trendData = useMemo(
+    () => buildTicketTrend(scopedTickets, period, nowMinute * 60000),
+    [scopedTickets, period, nowMinute]
+  );
 
-  const heatmapCells = useMemo(() => {
-    const base = [
-      ['Seg', '08h', 5], ['Seg', '10h', 9], ['Seg', '12h', 4], ['Seg', '14h', 8], ['Seg', '16h', 6], ['Seg', '18h', 2],
-      ['Ter', '08h', 4], ['Ter', '10h', 11], ['Ter', '12h', 6], ['Ter', '14h', 9], ['Ter', '16h', 7], ['Ter', '18h', 3],
-      ['Qua', '08h', 3], ['Qua', '10h', 7], ['Qua', '12h', 5], ['Qua', '14h', 6], ['Qua', '16h', 8], ['Qua', '18h', 2],
-      ['Qui', '08h', 6], ['Qui', '10h', 12], ['Qui', '12h', 5], ['Qui', '14h', 10], ['Qui', '16h', 9], ['Qui', '18h', 4],
-      ['Sex', '08h', 4], ['Sex', '10h', 8 + Math.max(0, scopedTickets.length - 6)], ['Sex', '12h', 3], ['Sex', '14h', 7], ['Sex', '16h', 5], ['Sex', '18h', 1],
-    ] as const;
-    return base.map(([day, hour, count]) => ({ day, hour, count }));
-  }, [scopedTickets.length]);
+  const heatmapCells = useMemo(() => buildTicketHeatmap(scopedTickets), [scopedTickets]);
+
+  const periodKpis = useMemo(
+    () => buildPeriodKpis(scopedTickets, period, nowMinute * 60000),
+    [scopedTickets, period, nowMinute]
+  );
 
   const handleExportCsv = () => {
     const headers = ['Codigo', 'Titulo', 'Tipo', 'Prioridade', 'Status', 'Grupo', 'Empresa'];
@@ -828,277 +811,212 @@ export function DashboardModule({
 
   return (
     <div className="space-y-5">
-      {/* 1. Banner Editorial de Boas-Vindas (Estilo Emerald Obsidian + Service Desk NOC) */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-5 sm:p-6 shadow-xs">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[62%] opacity-25 dark:opacity-55 bg-cover bg-center"
-          style={{
-            backgroundImage:
-              "url('/src/assets/images/service_desk_emerald_hero_1797425441674.jpg')",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white via-white/94 to-emerald-50/45 dark:from-[#080E11] dark:via-[#080E11]/90 dark:to-transparent"
-        />
+      {/* 1. Barra de contexto: saudação, período e exportação */}
+      <section className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+            {greetingText}, {activeUser.name.split(' ')[0]}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Atualizado em {formatShortDateBr(new Date(nowMs).toISOString())}
+          </p>
+        </div>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="icon-tile-emerald w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-              <Activity className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                {greetingText},{' '}
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  {activeUser.name.split(' ')[0]}
-                </span>
-                !
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
-                Operação Service Desk N1, N2, N3 &amp; contratos gerenciados ·{' '}
-                <span className="font-mono text-emerald-700 dark:text-emerald-300 tabular-nums">
-                  {formatShortDateBr(new Date(nowMs).toISOString())}
-                </span>
-              </p>
-            </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="radiogroup"
+            aria-label="Período de análise"
+            className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-[#18262C] dark:bg-[#0B1216]"
+          >
+            {(
+              [
+                ['today', 'Hoje'],
+                ['7d', '7 dias'],
+                ['30d', '30 dias'],
+                ['90d', '90 dias'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={period === value}
+                onClick={() => setPeriod(value)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  period === value
+                    ? 'bg-slate-900 text-white dark:bg-white/10 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              aria-label="Período de análise"
-              value={period}
-              onChange={(e) => setPeriod(e.target.value as PeriodRange)}
-              className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white/90 dark:bg-[#0B1216]/90 backdrop-blur-md px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#34D399] focus:outline-none"
-            >
-              <option value="today">Hoje</option>
-              <option value="7d">Últimos 7 dias</option>
-              <option value="30d">Últimos 30 dias</option>
-              <option value="90d">Últimos 90 dias</option>
-            </select>
-
-            <button
-              type="button"
-              onClick={() => setPerspective('tiers')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition-colors shadow-[0_4px_14px_-4px_rgba(16,185,129,0.5)] whitespace-nowrap"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Radar N1 · N2 · N3
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#18262C] bg-white/90 dark:bg-[#0B1216]/90 backdrop-blur-md px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-400/50 transition-colors whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399]" />
-              Exportar CSV
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-300 dark:border-[#18262C] dark:bg-[#0B1216] dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Exportar CSV
+          </button>
         </div>
       </section>
 
-      {/* 2. Faixa de 5 Cards KPI Luminosos */}
+      {/* 2. Indicadores principais com variação real vs. período anterior */}
       <section
-        aria-label="Indicadores Operacionais"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+        aria-label="Indicadores principais"
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
       >
-        {/* Card 1: Receita Contratual (Cyan) */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="luminous-card luminous-cyan p-4 flex flex-col justify-between gap-3"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="icon-tile-cyan w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
-              <Coins className="w-5 h-5" />
-            </div>
-            <MiniSparkline
-              data={portfolioRows.map((r) => Math.max(20, r.slaRate))}
-              color="#22d3ee"
-              endColor="#38bdf8"
-              height={26}
-            />
-          </div>
-          <div>
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
-              Receita Contratada Mensal
-            </div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-slate-900 dark:text-white">
+        <KpiStatTile
+          label="Chamados em aberto"
+          value={String(metrics.openCount)}
+          icon={InboxIcon}
+          delta={computeKpiDelta(periodKpis.current.opened, periodKpis.previous.opened, {
+            higherIsBetter: false,
+            mode: 'absolute',
+          })}
+          comparisonLabel="novos vs. período anterior"
+          footnote={`${periodKpis.current.opened} novos e ${periodKpis.current.resolved} resolvidos no período`}
+          trend={trendData.map((d) => d.opened)}
+          trendLabel="Chamados abertos por intervalo"
+          onClick={() => onNavigateModule('tickets')}
+        />
+        <KpiStatTile
+          label="SLA cumprido"
+          value={periodKpis.current.slaMetPct === null ? '—' : `${periodKpis.current.slaMetPct}%`}
+          icon={TargetIcon}
+          delta={computeKpiDelta(periodKpis.current.slaMetPct, periodKpis.previous.slaMetPct, {
+            higherIsBetter: true,
+            mode: 'points',
+          })}
+          comparisonLabel="vs. período anterior"
+          footnote={
+            periodKpis.current.resolved > 0
+              ? periodKpis.current.resolved === 1
+                ? 'do 1 chamado resolvido no período'
+                : `dos ${periodKpis.current.resolved} chamados resolvidos no período`
+              : 'nenhum chamado resolvido no período'
+          }
+          trend={trendData.map((d) => d.slaTarget)}
+          trendLabel="Resolvidos dentro do SLA por intervalo"
+        />
+        <KpiStatTile
+          label="Tempo médio de resolução"
+          value={formatHoursCompact(periodKpis.current.avgResolutionHours)}
+          icon={TimerIcon}
+          delta={computeKpiDelta(
+            periodKpis.current.avgResolutionHours,
+            periodKpis.previous.avgResolutionHours,
+            { higherIsBetter: false, mode: 'percent' }
+          )}
+          comparisonLabel="vs. período anterior"
+          footnote="da abertura até a resolução"
+        />
+        <KpiStatTile
+          label="Satisfação (CSAT)"
+          value={
+            periodKpis.current.csatAvg === null
+              ? '—'
+              : `${periodKpis.current.csatAvg.toFixed(1).replace('.', ',')} / 5`
+          }
+          icon={StarIcon}
+          delta={computeKpiDelta(periodKpis.current.csatAvg, periodKpis.previous.csatAvg, {
+            higherIsBetter: true,
+            mode: 'absolute',
+            decimals: 1,
+          })}
+          comparisonLabel="vs. período anterior"
+          footnote={
+            periodKpis.current.csatCount > 0
+              ? `${periodKpis.current.csatCount} ${periodKpis.current.csatCount === 1 ? 'avaliação' : 'avaliações'} no período`
+              : 'nenhuma avaliação no período'
+          }
+        />
+      </section>
+
+      {/* 2b. O que precisa de atenção agora */}
+      <section aria-label="Precisa de atenção" className="flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Precisa de atenção
+        </span>
+        {(
+          [
+            {
+              key: 'p1',
+              icon: ShieldAlertIcon,
+              count: metrics.criticalCount,
+              label: 'P1 em aberto',
+              tone: 'critical',
+              active: priorityFilter === 'P1',
+              onClick: () => setPriorityFilter(priorityFilter === 'P1' ? 'all' : 'P1'),
+            },
+            {
+              key: 'sla',
+              icon: AlertTriangleIcon,
+              count: metrics.atRiskOrBreachedCount,
+              label: 'com SLA em risco ou estourado',
+              tone: 'warning',
+              active: false,
+              onClick: () => setPerspective('sla_trend'),
+            },
+            {
+              key: 'cab',
+              icon: GitPullRequestIcon,
+              count: metrics.pendingCab,
+              label: metrics.pendingCab === 1 ? 'mudança aguardando CAB' : 'mudanças aguardando CAB',
+              tone: 'neutral',
+              active: false,
+              onClick: () => onNavigateModule('changes'),
+            },
+            {
+              key: 'assets',
+              icon: ServerCrashIcon,
+              count: metrics.degradedAssets,
+              label: metrics.degradedAssets === 1 ? 'ativo com incidente ou manutenção' : 'ativos com incidente ou manutenção',
+              tone: 'neutral',
+              active: false,
+              onClick: () => onNavigateModule('cmdb'),
+            },
+          ] as const
+        ).map((chip) => {
+          const ChipIcon = chip.icon;
+          const hot = chip.count > 0;
+          const toneClass = !hot
+            ? 'text-slate-400 dark:text-slate-500'
+            : chip.tone === 'critical'
+              ? 'text-rose-600 dark:text-rose-400'
+              : chip.tone === 'warning'
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-slate-600 dark:text-slate-300';
+          return (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.onClick}
+              aria-pressed={chip.active || undefined}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                chip.active
+                  ? 'border-rose-300 bg-rose-50 dark:border-rose-500/40 dark:bg-rose-500/10'
+                  : 'border-slate-200 bg-white hover:border-slate-300 dark:border-[#18262C] dark:bg-[#0B1216] dark:hover:border-slate-600'
+              }`}
+            >
+              <ChipIcon className={`h-3.5 w-3.5 ${toneClass}`} />
+              <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{chip.count}</span>
+              <span className="text-slate-600 dark:text-slate-300">{chip.label}</span>
+            </button>
+          );
+        })}
+        {(activeUser.role === 'master' || activeUser.role === 'admin') && (
+          <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <CoinsIcon className="h-3.5 w-3.5" />
+            Receita mensal contratada{' '}
+            <strong className="font-semibold tabular-nums text-slate-800 dark:text-slate-100">
               {formatCurrencyBrl(metrics.activeMonthlyRevenue)}
-            </div>
-            <div className="mt-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
-              {state.contracts.filter((c) => c.status === 'active').length} contratos ativos · {state.clients.length} clientes
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Card 2: Chamados Ativos (Violet) */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.04 }}
-          className="luminous-card luminous-violet p-4 flex flex-col justify-between gap-3"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="icon-tile-violet w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
-              <Layers className="w-5 h-5" />
-            </div>
-            <MiniSparkline
-              data={trendData.map((d) => d.opened)}
-              color="#a78bfa"
-              endColor="#818cf8"
-              height={26}
-            />
-          </div>
-          <div>
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
-              Fila de Chamados Ativos
-            </div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {metrics.openCount} abertos
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigateModule('tickets')}
-              className="mt-1 text-[11px] font-medium text-violet-600 dark:text-violet-300 hover:underline tabular-nums"
-            >
-              de {scopedTickets.length} filtrados · Ver Kanban
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Card 3: Incidentes Críticos P1 (Amber/Gold) */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.08 }}
-          className="luminous-card luminous-amber p-4 flex flex-col justify-between gap-3"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="icon-tile-amber w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <MiniSparkline
-              data={metrics.prioritySlaRows.map((r) => Math.max(r.openCount + 1, 1))}
-              color="#fbbf24"
-              endColor="#f97316"
-              height={26}
-            />
-          </div>
-          <div>
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
-              Incidentes Críticos P1
-            </div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {metrics.criticalCount}
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                setPriorityFilter(priorityFilter === 'P1' ? 'all' : 'P1')
-              }
-              className="mt-1 text-[11px] font-medium text-amber-600 dark:text-amber-300 hover:underline"
-            >
-              {priorityFilter === 'P1'
-                ? 'Filtro P1 ativo'
-                : `${metrics.atRiskOrBreachedCount} em risco SLA · Focar P1`}
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Card 4: Mudanças CAB & ICs (Emerald) */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.12 }}
-          className="luminous-card luminous-emerald p-4 flex flex-col justify-between gap-3"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="icon-tile-emerald w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
-              <GitPullRequest className="w-5 h-5" />
-            </div>
-            <MiniSparkline
-              data={trendData.map((d) => d.resolved)}
-              color="#34d399"
-              endColor="#22d3ee"
-              height={26}
-            />
-          </div>
-          <div>
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
-              Mudanças CAB em Análise
-            </div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {metrics.pendingCab}
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigateModule('changes')}
-              className="mt-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-300 hover:underline tabular-nums"
-            >
-              {metrics.degradedAssets} ICs em atenção · Abrir CAB
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Card 5: Saúde Operacional SLA (Indigo Gradient Ring) */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.16 }}
-          className="luminous-card luminous-indigo p-4 flex items-center justify-between gap-3"
-        >
-          <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
-            <svg viewBox="0 0 64 64" className="w-full h-full -rotate-90 overflow-visible">
-              <defs>
-                <linearGradient id="kpi-sla-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#22d3ee" />
-                  <stop offset="100%" stopColor="#34d399" />
-                </linearGradient>
-              </defs>
-              <circle
-                cx="32"
-                cy="32"
-                r="25"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="6"
-                className="text-slate-100 dark:text-[#101A1F]"
-              />
-              <circle
-                cx="32"
-                cy="32"
-                r="25"
-                fill="none"
-                stroke="url(#kpi-sla-ring)"
-                strokeWidth="6"
-                strokeLinecap="round"
-                strokeDasharray={`${(metrics.slaComplianceRate / 100) * 157} 157`}
-              />
-            </svg>
-            <span className="absolute font-display text-sm font-bold tabular-nums text-slate-900 dark:text-white">
-              {metrics.slaComplianceRate}%
-            </span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-slate-900 dark:text-white">
-              Saúde do SLA
-            </div>
-            <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-cyan-600 dark:text-cyan-300">
-              <CheckCircle2 className="w-3 h-3 shrink-0" />
-              {metrics.slaComplianceRate >= 90 ? 'Operação Nominal' : 'Atenção SLA'}
-            </div>
-            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-              FCR {metrics.fcrRate}% · TMO {metrics.avgMinutes}m · CSAT{' '}
-              <strong className="font-mono text-amber-600 dark:text-amber-400">
-                {metrics.csatAvg}★
-              </strong>
-            </div>
-          </div>
-        </motion.div>
+            </strong>
+          </span>
+        )}
       </section>
 
       {/* 3. Perspectivas & Controles Interativos */}
@@ -1142,20 +1060,6 @@ export function DashboardModule({
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#38BDF8]" />
             <Filter className="w-3 h-3" />
           </span>
-
-          <select
-            aria-label="Filtrar por empresa cliente"
-            value={state.activeClientFilter}
-            onChange={(e) => setActiveClientFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#34D399] focus:outline-none max-w-[165px]"
-          >
-            <option value="all">Todas Empresas</option>
-            {state.clients.map((cli) => (
-              <option key={cli.id} value={cli.id}>
-                {cli.code} · {cli.name}
-              </option>
-            ))}
-          </select>
 
           <select
             aria-label="Filtrar por tipo de chamado"

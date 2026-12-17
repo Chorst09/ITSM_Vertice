@@ -162,8 +162,8 @@ export function CatalogModule({
 
       {/* Seletor de Empresa Cliente + Filtros de Categoria */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">
+        <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
+          <div className="flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">
             <Building2 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               Catálogo do Cliente:
@@ -173,7 +173,7 @@ export function CatalogModule({
               value={selectedClientId}
               disabled={isRequester}
               onChange={(e) => setSelectedClientId(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none disabled:opacity-75"
+              className="min-w-0 max-w-full truncate bg-transparent text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none disabled:opacity-75"
             >
               {state.clients.map((c) => (
                 <option

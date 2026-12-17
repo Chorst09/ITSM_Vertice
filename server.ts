@@ -5,6 +5,7 @@ import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
+import { initStorage, shutdownStorage } from './server/storage.ts';
 import {
   isGeminiConfigured,
   runTicketAutoTriage,
@@ -1985,6 +1986,7 @@ app.post('/api/ai/ticket-copilot', async (req, res) => {
 
 async function startServer() {
   const port = Number(process.env['PORT'] || 3000);
+  await initStorage();
   const httpServer = http.createServer(app);
   realtimeHub = new RealtimeHub(httpServer, {
     isAllowedOrigin: isAllowedRequestOrigin,
@@ -2028,6 +2030,24 @@ async function startServer() {
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Vértice ITSM server + WS listening on http://0.0.0.0:${port}`);
   });
+
+  // Desligamento limpo: grava o que estiver pendente antes de sair.
+  let shuttingDown = false;
+  const shutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`Recebido ${signal}, encerrando...`);
+    httpServer.close();
+    shutdownStorage()
+      .catch((err) => console.error('Erro ao encerrar armazenamento:', err))
+      .finally(() => process.exit(0));
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('Falha ao iniciar o servidor:', err);
+  process.exit(1);
+});

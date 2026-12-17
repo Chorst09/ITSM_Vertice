@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   Activity,
@@ -33,24 +33,10 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { AdminModule } from './components/AdminModule';
-import { CatalogModule } from './components/CatalogModule';
-import { ChangesProblemsModule } from './components/ChangesProblemsModule';
-import { ClientsModule } from './components/ClientsModule';
-import { CmdbModule } from './components/CmdbModule';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
-import { DashboardModule } from './components/DashboardModule';
-import { EmailAlertsSection } from './components/EmailAlertsSection';
-import { FeedModule } from './components/FeedModule';
-import { GovernanceProcessesModule } from './components/GovernanceProcessesModule';
-import { HomeShowcaseModule } from './components/HomeShowcaseModule';
-import { KnowledgeModule } from './components/KnowledgeModule';
 import { LoginScreen } from './components/LoginScreen';
-import { MonitoringModule } from './components/MonitoringModule';
 import { NewTicketModal } from './components/NewTicketModal';
-import { RequesterPortalModule } from './components/RequesterPortalModule';
 import { TicketDetailPanel } from './components/TicketDetailPanel';
-import { TicketsModule } from './components/TicketsModule';
 import { UserAvatar } from './components/UserAvatar';
 import { CompanyLogoMark } from './components/CompanyLogo';
 import { ItsmProvider, useItsm } from './context/ItsmContext';
@@ -65,169 +51,120 @@ import {
   USER_ROLE_SHORT_LABELS,
 } from './utils/rbac';
 
+// Módulos carregados sob demanda: cada tela vira um pacote separado e só é
+// baixada quando o usuário a abre (ex.: a sala 3D do CMDB e o editor BPMN).
+const AdminModule = lazy(() => import('./components/AdminModule').then((m) => ({ default: m.AdminModule })));
+const CatalogModule = lazy(() => import('./components/CatalogModule').then((m) => ({ default: m.CatalogModule })));
+const ChangesProblemsModule = lazy(() => import('./components/ChangesProblemsModule').then((m) => ({ default: m.ChangesProblemsModule })));
+const ClientsModule = lazy(() => import('./components/ClientsModule').then((m) => ({ default: m.ClientsModule })));
+const CmdbModule = lazy(() => import('./components/CmdbModule').then((m) => ({ default: m.CmdbModule })));
+const DashboardModule = lazy(() => import('./components/DashboardModule').then((m) => ({ default: m.DashboardModule })));
+const EmailAlertsSection = lazy(() => import('./components/EmailAlertsSection').then((m) => ({ default: m.EmailAlertsSection })));
+const FeedModule = lazy(() => import('./components/FeedModule').then((m) => ({ default: m.FeedModule })));
+const GovernanceProcessesModule = lazy(() => import('./components/GovernanceProcessesModule').then((m) => ({ default: m.GovernanceProcessesModule })));
+const HomeShowcaseModule = lazy(() => import('./components/HomeShowcaseModule').then((m) => ({ default: m.HomeShowcaseModule })));
+const KnowledgeModule = lazy(() => import('./components/KnowledgeModule').then((m) => ({ default: m.KnowledgeModule })));
+const MonitoringModule = lazy(() => import('./components/MonitoringModule').then((m) => ({ default: m.MonitoringModule })));
+const RequesterPortalModule = lazy(() => import('./components/RequesterPortalModule').then((m) => ({ default: m.RequesterPortalModule })));
+const TicketsModule = lazy(() => import('./components/TicketsModule').then((m) => ({ default: m.TicketsModule })));
+
+function ModuleLoadingFallback() {
+  return (
+    <div role="status" aria-live="polite" className="space-y-4 animate-pulse">
+      <div className="h-24 rounded-2xl bg-slate-200/70 dark:bg-white/5" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-28 rounded-2xl bg-slate-200/70 dark:bg-white/5" />
+        ))}
+      </div>
+      <div className="h-72 rounded-2xl bg-slate-200/70 dark:bg-white/5" />
+      <span className="sr-only">Carregando módulo…</span>
+    </div>
+  );
+}
+
+type NavSection = 'Visão geral' | 'Atendimento' | 'Operações' | 'Gestão' | 'Configurações';
+
+const NAV_SECTIONS: NavSection[] = ['Visão geral', 'Atendimento', 'Operações', 'Gestão', 'Configurações'];
+
 const NAV_ITEMS: {
   id: AppModule;
   label: string;
-  section: 'Colaboração & Serviço' | 'Governança & TI';
+  section: NavSection;
   icon: React.ComponentType<{ className?: string }>;
-  tileClass: string;
 }[] = [
-  {
-    id: 'home',
-    label: 'Início · Modelo Visual',
-    section: 'Colaboração & Serviço',
-    icon: Home,
-    tileClass: 'icon-tile-cyan',
-  },
-  {
-    id: 'dashboard',
-    label: 'Dashboard Geral',
-    section: 'Colaboração & Serviço',
-    icon: LayoutDashboard,
-    tileClass: 'icon-tile-cyan',
-  },
-  {
-    id: 'feed',
-    label: 'Feed de Operações',
-    section: 'Colaboração & Serviço',
-    icon: Newspaper,
-    tileClass: 'icon-tile-indigo',
-  },
-  {
-    id: 'tickets',
-    label: 'Chamados & Kanban',
-    section: 'Colaboração & Serviço',
-    icon: Layers,
-    tileClass: 'icon-tile-amber',
-  },
-  {
-    id: 'portal',
-    label: 'Portal & Status Page',
-    section: 'Colaboração & Serviço',
-    icon: Globe,
-    tileClass: 'icon-tile-emerald',
-  },
-  {
-    id: 'clients',
-    label: 'Clientes & Contratos',
-    section: 'Colaboração & Serviço',
-    icon: Building2,
-    tileClass: 'icon-tile-emerald',
-  },
-  {
-    id: 'catalog',
-    label: 'Catálogo de Serviços',
-    section: 'Colaboração & Serviço',
-    icon: ShoppingBag,
-    tileClass: 'icon-tile-violet',
-  },
-  {
-    id: 'monitoring',
-    label: 'Monitoramento & Conectividade',
-    section: 'Governança & TI',
-    icon: Activity,
-    tileClass: 'icon-tile-cyan',
-  },
-  {
-    id: 'cmdb',
-    label: 'Ativos & CMDB',
-    section: 'Governança & TI',
-    icon: Server,
-    tileClass: 'icon-tile-cyan',
-  },
-  {
-    id: 'changes',
-    label: 'Mudanças & Problemas',
-    section: 'Governança & TI',
-    icon: GitPullRequest,
-    tileClass: 'icon-tile-violet',
-  },
-  {
-    id: 'governance',
-    label: 'Processos & Governança',
-    section: 'Governança & TI',
-    icon: ShieldCheck,
-    tileClass: 'icon-tile-emerald',
-  },
-  {
-    id: 'knowledge',
-    label: 'Base de Conhecimento',
-    section: 'Governança & TI',
-    icon: BookOpen,
-    tileClass: 'icon-tile-emerald',
-  },
-  {
-    id: 'alerts',
-    label: 'Alertas & Omnichannel',
-    section: 'Governança & TI',
-    icon: Mail,
-    tileClass: 'icon-tile-amber',
-  },
-  {
-    id: 'admin',
-    label: 'Administração Geral',
-    section: 'Governança & TI',
-    icon: Settings,
-    tileClass: 'icon-tile-indigo',
-  },
+  { id: 'dashboard', label: 'Dashboard', section: 'Visão geral', icon: LayoutDashboard },
+  { id: 'feed', label: 'Feed de operações', section: 'Visão geral', icon: Newspaper },
+  { id: 'tickets', label: 'Chamados', section: 'Atendimento', icon: Layers },
+  { id: 'portal', label: 'Portal do cliente', section: 'Atendimento', icon: Globe },
+  { id: 'catalog', label: 'Catálogo de serviços', section: 'Atendimento', icon: ShoppingBag },
+  { id: 'knowledge', label: 'Base de conhecimento', section: 'Atendimento', icon: BookOpen },
+  { id: 'monitoring', label: 'Monitoramento', section: 'Operações', icon: Activity },
+  { id: 'cmdb', label: 'Ativos e CMDB', section: 'Operações', icon: Server },
+  { id: 'changes', label: 'Mudanças e problemas', section: 'Operações', icon: GitPullRequest },
+  { id: 'clients', label: 'Clientes e contratos', section: 'Gestão', icon: Building2 },
+  { id: 'governance', label: 'Governança', section: 'Gestão', icon: ShieldCheck },
+  { id: 'alerts', label: 'Alertas e canais', section: 'Configurações', icon: Mail },
+  { id: 'admin', label: 'Administração', section: 'Configurações', icon: Settings },
+  { id: 'home', label: 'Modelo de atendimento', section: 'Configurações', icon: Home },
 ];
 
 const MODULE_TITLES: Record<AppModule, { title: string; subtitle: string }> = {
   home: {
-    title: 'Portal Modelo de Service Desk ITIL',
-    subtitle: 'Arquitetura visual de atendimento em camadas N1, N2 e N3, fluxos de escalonamento e operação multi-cliente',
+    title: 'Modelo de atendimento',
+    subtitle: 'Como a operação está organizada em N1, N2 e N3 e como os chamados escalonam.',
   },
   feed: {
-    title: 'Feed Corporativo & Operações',
-    subtitle: 'Stream em tempo real de comunicados de TI, incidentes críticos, jornada e tarefas do dia',
+    title: 'Feed de operações',
+    subtitle: 'Comunicados, incidentes críticos e tarefas do dia em tempo real.',
   },
   dashboard: {
-    title: 'Painel Executivo de Operações',
-    subtitle: 'Monitoramento de SLA, carteira de clientes, contratos e saúde de serviços Tier 1',
+    title: 'Dashboard',
+    subtitle: 'SLA, fila de chamados, mudanças e saúde da carteira de clientes.',
   },
   tickets: {
-    title: 'Chamados & Quadro Kanban',
-    subtitle: 'Kanban visual por estágio, visão por prazo de SLA e fila ITIL multi-cliente',
+    title: 'Chamados',
+    subtitle: 'Fila, Kanban e prazos de SLA de todos os chamados.',
   },
   clients: {
-    title: 'Clientes, Contratos & Níveis de Serviço',
-    subtitle: 'Cadastro de empresas clientes, usuários solicitantes, catálogos exclusivos, franquias e matrizes de SLA',
+    title: 'Clientes e contratos',
+    subtitle: 'Empresas atendidas, contratos, franquias de horas e níveis de serviço.',
   },
   catalog: {
-    title: 'Catálogo de Serviços Corporativos',
-    subtitle: 'Autoatendimento estruturado por empresa cliente com fluxos de aprovação e SLA dedicado',
+    title: 'Catálogo de serviços',
+    subtitle: 'Serviços que cada cliente pode solicitar, com aprovação e SLA próprios.',
   },
   cmdb: {
-    title: 'CMDB & Inventário de Ativos',
-    subtitle: 'Topologia de dependências, análise de impacto por cliente e ciclo de vida',
+    title: 'Ativos e CMDB',
+    subtitle: 'Inventário, racks, dependências e análise de impacto.',
   },
   monitoring: {
-    title: 'Monitoramento & Conectividade de Equipamentos',
-    subtitle: 'Dashboard em tempo real de CPU, memória, temperatura, sondas TCP/HTTP, thresholds e manifestos de coleta',
+    title: 'Monitoramento',
+    subtitle: 'Disponibilidade, desempenho e alertas dos equipamentos monitorados.',
   },
   changes: {
-    title: 'Gestão de Mudanças (CAB) & Problemas',
-    subtitle: 'Aprovações colegiadas, janelas técnicas e análise de causa raiz',
+    title: 'Mudanças e problemas',
+    subtitle: 'Aprovações do CAB, janelas de mudança e análise de causa raiz.',
   },
   governance: {
-    title: 'Processos de Governança, Risco & Conformidade',
-    subtitle: 'Exceções de política com expiração, revisão periódica de acessos, CAPA e trilha de auditoria imutável',
+    title: 'Governança',
+    subtitle: 'Exceções de política, revisões de acesso, CAPA e trilha de auditoria.',
   },
   knowledge: {
-    title: 'Base de Conhecimento & Erros Conhecidos',
-    subtitle: 'Documentação operacional, KEDB e procedimentos padronizados',
+    title: 'Base de conhecimento',
+    subtitle: 'Procedimentos, soluções e erros conhecidos.',
   },
   portal: {
-    title: 'Portal do Solicitante & Status Pública',
-    subtitle: 'Acompanhamento de chamados por empresa cliente, pesquisa CSAT, catálogo rápido e disponibilidade em tempo real',
+    title: 'Portal do cliente',
+    subtitle: 'O que o solicitante vê: chamados, catálogo, avaliação e status dos serviços.',
   },
   alerts: {
-    title: 'Central Omnichannel, ChatOps & Alertas',
-    subtitle: 'Microsoft 365 / Outlook, gateway de e-mail inbound, conectores Teams/Slack/WhatsApp e auditoria de disparos',
+    title: 'Alertas e canais',
+    subtitle: 'E-mail, Teams, WhatsApp, ChatOps e histórico de disparos.',
   },
   admin: {
-    title: 'Central de Administração & Configurações',
-    subtitle: 'Gestão completa de empresas clientes, contratos, matrizes de SLA, catálogo, usuários, equipes, automações e sistema',
+    title: 'Administração',
+    subtitle: 'Empresas, contratos, SLAs, catálogo, usuários, equipes e automações.',
   },
 };
 
@@ -532,77 +469,88 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
         </div>
 
         {/* Navegação Agrupada com blocos de ícone coloridos e destaque esmeralda */}
-        <nav aria-label="Navegação Principal" className="px-2.5 space-y-5">
-          {(['Colaboração & Serviço', 'Governança & TI'] as const).map(
-            (sectionName) => {
-              const sectionItems = visibleNavItems.filter(
-                (item) => item.section === sectionName
-              );
-              if (sectionItems.length === 0) return null;
-              return (
-                <div key={sectionName} className="space-y-1">
-                  {!isCollapsed && (
-                    <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-400/75">
-                      {sectionName}
-                    </div>
-                  )}
-                  {sectionItems.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = activeModule === item.id;
-                    const count =
-                      item.id === 'tickets'
-                        ? openTicketsCount
-                        : item.id === 'monitoring'
-                          ? monitoringAlertCount
-                          : item.id === 'changes'
-                            ? pendingCabCount
-                            : item.id === 'governance'
-                              ? pendingGovernanceCount
-                              : null;
+        <nav aria-label="Navegação principal" className="px-2.5 space-y-4">
+          {NAV_SECTIONS.map((sectionName) => {
+            const sectionItems = visibleNavItems.filter(
+              (item) => item.section === sectionName
+            );
+            if (sectionItems.length === 0) return null;
+            return (
+              <div key={sectionName} className="space-y-0.5">
+                {!isCollapsed && (
+                  <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                    {sectionName}
+                  </div>
+                )}
+                {sectionItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeModule === item.id;
+                  const count =
+                    item.id === 'tickets'
+                      ? openTicketsCount
+                      : item.id === 'monitoring'
+                        ? monitoringAlertCount
+                        : item.id === 'changes'
+                          ? pendingCabCount
+                          : item.id === 'governance'
+                            ? pendingGovernanceCount
+                            : null;
 
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        title={isCollapsed ? item.label : undefined}
-                        onClick={() => {
-                          setActiveModule(item.id);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`group w-full flex items-center ${
-                          isCollapsed ? 'justify-center px-1.5' : 'justify-between px-2.5'
-                        } gap-2.5 rounded-xl py-1.5 text-xs font-medium transition-all whitespace-nowrap ${
-                          isActive
-                            ? 'bg-gradient-to-r from-[#34D399]/75 via-[#10B981]/45 to-[#0B1216]/85 border border-emerald-400/40 text-white font-semibold shadow-[0_6px_22px_-8px_rgba(16,185,129,0.5)]'
-                            : 'border border-transparent text-slate-300 hover:bg-[#101A1F] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5 min-w-0 truncate">
-                          <span
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-[1.03] ${item.tileClass}`}
-                          >
-                            <Icon className="w-3.5 h-3.5" />
-                          </span>
-                          {!isCollapsed && (
-                            <span className="truncate">{item.label}</span>
-                          )}
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={isCollapsed ? item.label : undefined}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => {
+                        setActiveModule(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`group relative w-full flex items-center ${
+                        isCollapsed ? 'justify-center px-1.5' : 'justify-between px-3'
+                      } gap-3 rounded-lg py-2 text-[13px] transition-colors whitespace-nowrap ${
+                        isActive
+                          ? 'bg-white/[0.07] text-white font-semibold'
+                          : 'text-slate-400 font-medium hover:bg-white/[0.04] hover:text-slate-100'
+                      }`}
+                    >
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-emerald-400"
+                        />
+                      )}
+                      <span className="flex items-center gap-3 min-w-0">
+                        <Icon
+                          className={`w-[18px] h-[18px] shrink-0 ${
+                            isActive ? 'text-emerald-400' : 'text-slate-500 group-hover:text-slate-300'
+                          }`}
+                        />
+                        {!isCollapsed && <span className="truncate">{item.label}</span>}
+                      </span>
+                      {!isCollapsed && count !== null && count > 0 && (
+                        <span
+                          className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums ${
+                            isActive
+                              ? 'bg-emerald-400/20 text-emerald-300'
+                              : 'bg-white/[0.06] text-slate-400'
+                          }`}
+                        >
+                          {count}
                         </span>
-                        {!isCollapsed && count !== null && count > 0 && (
-                          <span
-                            className={`font-mono text-[11px] tabular-nums ${
-                              isActive ? 'text-white/95' : 'text-slate-400'
-                            }`}
-                          >
-                            {count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            }
-          )}
+                      )}
+                      {isCollapsed && count !== null && count > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
         </nav>
       </div>
 
@@ -694,6 +642,34 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
           </div>
         )}
 
+        {/* Turno de atendimento */}
+        {!isRequesterSession && (
+          <button
+            type="button"
+            onClick={toggleShift}
+            title={state.shiftStartedAt ? 'Encerrar turno' : 'Iniciar turno'}
+            className={`w-full flex items-center ${
+              isCollapsed ? 'justify-center' : 'justify-between'
+            } gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+              state.shiftStartedAt
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15'
+                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              {state.shiftStartedAt ? (
+                <Pause className="w-3.5 h-3.5" />
+              ) : (
+                <Play className="w-3.5 h-3.5" />
+              )}
+              {!isCollapsed && (state.shiftStartedAt ? 'Em turno' : 'Iniciar turno')}
+            </span>
+            {!isCollapsed && state.shiftStartedAt && (
+              <span className="font-mono tabular-nums">{formatSecondsClock(shiftSeconds)}</span>
+            )}
+          </button>
+        )}
+
         {/* Ações da Conta: Alterar Senha & Sair */}
         <div
           className={`flex ${isCollapsed ? 'flex-col gap-1' : 'items-center gap-1.5'}`}
@@ -708,7 +684,20 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:bg-white/10 transition-colors"
           >
             <KeyRound className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            {!isCollapsed && <span>Minha Senha</span>}
+            {!isCollapsed && <span>Minha senha</span>}
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleDarkMode()}
+            title={darkMode ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'}
+            aria-label={darkMode ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'}
+            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-slate-200 hover:bg-white/10 transition-colors"
+          >
+            {darkMode ? (
+              <Sun className="w-3.5 h-3.5 text-amber-300" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-sky-300" />
+            )}
           </button>
           <button
             type="button"
@@ -721,52 +710,6 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
           </button>
         </div>
 
-        {isCollapsed ? (
-          <button
-            type="button"
-            onClick={() => onToggleDarkMode()}
-            title={darkMode ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
-            aria-label={darkMode ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
-            className="w-full flex items-center justify-center rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:bg-white/10 hover:text-white"
-          >
-            {darkMode ? (
-              <Sun className="w-4 h-4 text-amber-300" />
-            ) : (
-              <Moon className="w-4 h-4 text-sky-300" />
-            )}
-          </button>
-        ) : (
-          <div
-            role="group"
-            aria-label="Aparência da interface"
-            className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-1 border border-white/10"
-          >
-            <button
-              type="button"
-              onClick={() => onToggleDarkMode(false)}
-              className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                !darkMode
-                  ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Sun className="w-3.5 h-3.5" />
-              Claro
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleDarkMode(true)}
-              className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                darkMode
-                  ? 'bg-[#10B981] text-white shadow-xs font-semibold'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5" />
-              Escuro
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -855,14 +798,14 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             </div>
           </div>
 
-          <div className="hidden md:flex items-center relative flex-1 max-w-sm">
+          <div className="hidden md:flex items-center relative flex-1 min-w-[220px] max-w-xl">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
             <input
               type="text"
               value={globalSearch}
               onChange={(e) => setGlobalSearch(e.target.value)}
-              placeholder="Buscar chamados, feed, ICs ou artigos..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50/90 pl-8 pr-16 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-slate-950/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
+              placeholder="Buscar chamados, ativos, artigos..."
+              className="w-full rounded-lg border border-slate-200 bg-slate-50/90 pl-8 pr-16 py-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-slate-950/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
             />
             {globalSearch ? (
               <button
@@ -886,27 +829,26 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
 
           <div className="flex items-center gap-2 shrink-0 relative">
             {/* Telemetria real de WebSocket + Persistência */}
-            <div
+            <span
+              role="status"
               title={
-                wsConnected
-                  ? 'WebSocket em tempo real ativo'
-                  : 'Reconectando WebSocket / Persistência local ativa'
+                serverSyncStatus === 'saving'
+                  ? 'Sincronizando com o servidor...'
+                  : wsConnected
+                    ? 'Conectado em tempo real'
+                    : 'Reconectando (alterações salvas localmente)'
               }
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-300"
+              className="hidden sm:inline-flex items-center justify-center rounded-lg p-2 text-slate-500 dark:text-slate-400"
             >
               {wsConnected ? (
-                <Wifi className="w-3.5 h-3.5 text-emerald-500" />
+                <Wifi className={`w-4 h-4 ${serverSyncStatus === 'saving' ? 'text-sky-500 animate-pulse' : 'text-emerald-500'}`} />
               ) : (
-                <WifiOff className="w-3.5 h-3.5 text-amber-500" />
+                <WifiOff className="w-4 h-4 text-amber-500" />
               )}
-              <span>
-                {serverSyncStatus === 'saving'
-                  ? 'Sincronizando...'
-                  : wsConnected
-                    ? 'Tempo Real'
-                    : 'Local'}
+              <span className="sr-only">
+                {wsConnected ? 'Conectado em tempo real' : 'Reconectando'}
               </span>
-            </div>
+            </span>
 
             {/* Central de Notificações */}
             <div className="relative">
@@ -995,64 +937,6 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               )}
             </div>
 
-            {/* Alternador Rápido Modo Claro / Escuro */}
-            <div
-              role="group"
-              aria-label="Alternar modo claro e escuro"
-              className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-950 p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => onToggleDarkMode(false)}
-                title="Modo Claro"
-                aria-label="Ativar modo claro"
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                  !darkMode
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
-                <span className="hidden xl:inline">Claro</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleDarkMode(true)}
-                title="Modo Escuro"
-                aria-label="Ativar modo escuro"
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                  darkMode
-                    ? 'bg-slate-800 text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                <Moon className="w-3.5 h-3.5 text-sky-400" />
-                <span className="hidden xl:inline">Escuro</span>
-              </button>
-            </div>
-
-            {!isRequesterSession && (
-              <button
-                type="button"
-                onClick={toggleShift}
-                className={`hidden sm:inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  state.shiftStartedAt
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
-                {state.shiftStartedAt ? (
-                  <Pause className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <Play className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                )}
-                <span>{state.shiftStartedAt ? 'Em Turno' : 'Iniciar Turno'}</span>
-                <span className="font-mono tabular-nums font-semibold">
-                  {formatSecondsClock(shiftSeconds)}
-                </span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setNewTicketOpen(true)}
@@ -1078,8 +962,9 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
 
             {!isRequesterSession &&
               activeModule !== 'clients' &&
-              activeModule !== 'admin' && (
-              <div className="flex items-center gap-2 shrink-0">
+              activeModule !== 'admin' &&
+              activeModule !== 'home' && (
+              <div className="flex w-full sm:w-auto min-w-0 items-center gap-2">
                 <label
                   htmlFor="global-client-filter"
                   className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap"
@@ -1091,7 +976,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                   id="global-client-filter"
                   value={state.activeClientFilter}
                   onChange={(e) => setActiveClientFilter(e.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="min-w-0 flex-1 sm:flex-none sm:w-64 truncate rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
                   <option value="all">
                     {activeUser.role === 'admin'
@@ -1127,6 +1012,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-6"
             >
+              <Suspense fallback={<ModuleLoadingFallback />}>
               {activeModule === 'home' && (
                 <HomeShowcaseModule
                   onOpenNewTicket={() => setNewTicketOpen(true)}
@@ -1222,6 +1108,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               {activeModule === 'admin' && (
                 <AdminModule onNavigateModule={setActiveModule} />
               )}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

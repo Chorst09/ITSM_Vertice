@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { MyQueuePanel } from './MyQueuePanel';
 import {
   AlertTriangle,
   ArrowRight,
@@ -529,6 +530,23 @@ export function TicketsModule({
 
   return (
     <div className="space-y-5">
+      {!isRequester && (
+        <MyQueuePanel
+          tickets={clientScopedTickets}
+          user={activeUser}
+          nowMs={nowMs}
+          onSelectTicket={onSelectTicket}
+          onShowMine={() => {
+            setSavedView('all');
+            setScopeFilter('mine');
+          }}
+          onShowUnassigned={() => {
+            setSavedView('all');
+            setScopeFilter('unassigned');
+          }}
+        />
+      )}
+
       {/* Vistas Inteligentes Zendesk */}
       <div
         role="tablist"

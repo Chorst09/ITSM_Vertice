@@ -1,0 +1,43 @@
+# Vértice ITSM + PostgreSQL para publicação em VPS.
+# Uso: cp .env.example .env  (preencha as senhas)  &&  docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vertice}
+      POSTGRES_USER: ${POSTGRES_USER:-vertice}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-vertice}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-vertice}
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      # Exposto só para a própria VPS; o Nginx/Caddy publica com HTTPS.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    volumes:
+      # Anexos de chamados (os demais dados ficam no PostgreSQL).
+      - attachments:/app/data/attachments
+      # Para importar dados antigos na primeira execução, descomente:
+      # - ./data-import/workspace.json:/app/data/workspace.json:ro
+      # - ./data-import/auth-credentials.json:/app/data/auth-credentials.json:ro
+      # - ./data-import/audit-trail.ndjson:/app/data/audit-trail.ndjson:ro
+
+volumes:
+  pgdata:
+  attachments:
