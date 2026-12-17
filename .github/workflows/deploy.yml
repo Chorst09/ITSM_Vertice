@@ -91,10 +91,11 @@ jobs:
       - name: Enviar código para a VPS
         run: |
           ssh vps "mkdir -p '$APP_DIR'"
-          # .env, data/ e data-import/ ficam só na VPS e nunca são apagados.
+          # .env, data/ e data-import/ da raiz ficam só na VPS e nunca são apagados.
+          # A barra inicial prende o padrão à raiz (senão src/data/ também seria excluído).
           rsync -az --delete \
-            --exclude '.git/' --exclude 'node_modules/' --exclude 'dist/' \
-            --exclude '.env' --exclude 'data/' --exclude 'data-import/' \
+            --exclude '/.git/' --exclude '/node_modules/' --exclude '/dist/' \
+            --exclude '/.env' --exclude '/data/' --exclude '/data-import/' \
             ./ "vps:$APP_DIR/"
 
       - name: Subir com Docker Compose
