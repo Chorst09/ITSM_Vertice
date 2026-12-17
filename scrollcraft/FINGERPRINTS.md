@@ -28,6 +28,7 @@ changes only grammar and world will fail it.
 
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
+| vertice-produto | live surface | barra fixa transparente com 3 âncoras e "Entrar" | sala 3D real inclinada com fichas de status em planos de paralaxe | camadas → silêncio → pin longo de 4 telas → trilho horizontal → galeria em fluxo → fechamento | fundo deriva para verde-escuro com uma frase e um botão | cartão do chamado INC-2026-0142 fixo, muda de estado e a régua de SLA é o progresso do ato | capturas reais do produto | React (Vite), rota /produto |
 
 *(empty: your first build has nothing to clear, so build whatever the interview
 points at. From the second onwards, this table is the constraint.)*
