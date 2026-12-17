@@ -120,6 +120,30 @@ export type AssetType =
 export type AssetStatus = 'production' | 'maintenance' | 'incident' | 'decommissioned';
 export type AssetCriticality = 'tier1' | 'tier2' | 'tier3';
 
+export type AssetLifecycleStage =
+  | 'ordered'
+  | 'in_stock'
+  | 'in_use'
+  | 'in_repair'
+  | 'returned'
+  | 'disposed';
+
+export interface AssetHistoryChange {
+  field: string;
+  label: string;
+  from: string | null;
+  to: string | null;
+}
+
+export interface AssetHistoryEntry {
+  id: string;
+  at: string;
+  actorId: string | null;
+  actorName: string;
+  action: 'created' | 'imported' | 'updated';
+  changes: AssetHistoryChange[];
+}
+
 export interface NetworkInterfaceConfig {
   id: string;
   interfaceName: string;
@@ -246,6 +270,16 @@ export interface Asset {
   costMonthlyBrl: number;
   warrantyUntil: string;
   notes: string;
+  /** Etapa do ciclo de vida (ausente = em uso, ou descartado se desativado). */
+  lifecycleStage?: AssetLifecycleStage;
+  purchaseDate?: string | null;
+  supplier?: string;
+  invoiceNumber?: string;
+  acquisitionCostBrl?: number | null;
+  /** Vida útil para depreciação linear, em meses. */
+  usefulLifeMonths?: number | null;
+  /** Histórico de alterações, gravado pelo servidor. */
+  history?: AssetHistoryEntry[];
   rackId?: string;
   rackZone?: string;
   uPosition?: number;

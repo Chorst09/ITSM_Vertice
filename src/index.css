@@ -279,3 +279,22 @@
 .dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(52, 211, 153, 0.42);
 }
+
+/* Impressão de etiquetas de ativos: só as etiquetas saem no papel. */
+@media print {
+  body:has(> .asset-print-root) > *:not(.asset-print-root) {
+    display: none !important;
+  }
+  body:has(> .asset-print-root) {
+    background: #fff !important;
+  }
+  .asset-print-root .asset-label-sheet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4mm;
+  }
+  .asset-print-root .asset-label {
+    break-inside: avoid;
+    border-color: #94a3b8;
+  }
+}

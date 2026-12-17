@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { initStorage, shutdownStorage } from './server/storage.ts';
+import { applyAssetHistory, buildWarrantyNotifications } from './src/utils/assetLifecycle.ts';
 import {
   isGeminiConfigured,
   runTicketAutoTriage,
@@ -960,11 +961,18 @@ app.put('/api/workspace', (req, res) => {
     return;
   }
 
-  const mergedState = mergeScopedWorkspaceUpdate(
+  const scopedMerge = mergeScopedWorkspaceUpdate(
     currentState,
     body.state,
     auth.user
   );
+  // Histórico de ativos: só o servidor escreve, a partir do que mudou.
+  const assetHistory = applyAssetHistory(
+    currentState.assets,
+    scopedMerge.assets,
+    { id: auth.user.id, name: auth.user.name }
+  );
+  const mergedState = { ...scopedMerge, assets: assetHistory.assets };
   const revision = saveWorkspaceState(mergedState);
   realtimeHub?.broadcast({
     type: 'workspace:updated',
@@ -973,12 +981,31 @@ app.put('/api/workspace', (req, res) => {
     clientTabId: body.clientTabId || null,
     summary: body.summary || 'Workspace atualizado',
   });
+  if (assetHistory.changedIds.length > 0) scheduleWarrantySweep();
   res.json({
     ok: true,
     revision,
     rbacScoped: auth.user.role !== 'master',
+    assetHistory: Object.fromEntries(
+      assetHistory.changedIds.map((id) => [
+        id,
+        mergedState.assets.find((a) => a.id === id)?.history ?? [],
+      ])
+    ),
   });
 });
+
+// Reavalia garantias logo depois de uma edição de ativos (definido em startServer).
+let warrantySweepTimer: ReturnType<typeof setTimeout> | null = null;
+let warrantySweepImpl: (() => void) | null = null;
+function scheduleWarrantySweep() {
+  if (!warrantySweepImpl || warrantySweepTimer) return;
+  warrantySweepTimer = setTimeout(() => {
+    warrantySweepTimer = null;
+    warrantySweepImpl?.();
+  }, 2000);
+  warrantySweepTimer.unref?.();
+}
 
 app.post('/api/workspace/reset', (req, res) => {
   if (!isAllowedBrowserOrigin(req)) {
@@ -2030,6 +2057,35 @@ async function startServer() {
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Vértice ITSM server + WS listening on http://0.0.0.0:${port}`);
   });
+
+  // Avisos automáticos de garantia: na subida e a cada 6 horas.
+  const runWarrantySweep = () => {
+    try {
+      const ws = loadWorkspaceState();
+      const fresh = buildWarrantyNotifications(
+        ws.assets,
+        new Set(ws.notifications.map((n) => n.id))
+      );
+      if (fresh.length === 0) return;
+      const revision = saveWorkspaceState({
+        ...ws,
+        notifications: [...fresh, ...ws.notifications].slice(0, 60),
+      });
+      realtimeHub?.broadcast({
+        type: 'workspace:updated',
+        revision,
+        updatedByUserId: 'system',
+        clientTabId: null,
+        summary: `${fresh.length} aviso(s) de garantia`,
+      });
+      console.log(`[garantia] ${fresh.length} aviso(s) de garantia gerado(s).`);
+    } catch (err) {
+      console.error('[garantia] falha na verificação:', err);
+    }
+  };
+  warrantySweepImpl = runWarrantySweep;
+  runWarrantySweep();
+  setInterval(runWarrantySweep, 6 * 60 * 60 * 1000).unref();
 
   // Desligamento limpo: grava o que estiver pendente antes de sair.
   let shuttingDown = false;
