@@ -34,7 +34,7 @@ import {
 const TIER_IMAGE_PRESETS = [
   {
     label: 'Operação Central Service Desk NOC (Esmeralda)',
-    src: '/src/assets/images/service_desk_emerald_hero_1797425441674.jpg',
+    src: '/src/assets/images/service_desk_real_hero_1797097669518.jpg',
   },
   {
     label: 'Atendimento N1 (Service Desk)',
@@ -859,13 +859,13 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
           <div className="lg:col-span-6 flex flex-col">
             <div className="group flex-1">
               <VisualImageFrame
-                src="/src/assets/images/service_desk_emerald_hero_1797425441674.jpg"
+                src="/src/assets/images/service_desk_real_hero_1797097669518.jpg"
                 alt="Equipe de Central de Operações Service Desk colaborando em painéis de monitoramento e atendimento N1, N2 e N3"
                 fallbackCode="OPERAÇÃO · SERVICE DESK ITIL"
                 fallbackTitle="Operação Unificada N1 · N2 · N3"
                 aspectClass="aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-[300px]"
               >
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#060A0D]/90 via-[#080E11]/45 to-transparent p-4 sm:p-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#060A0D]/95 via-[#080E11]/75 to-transparent pt-16 p-4 sm:p-5 flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
                       Desenho Operacional Integrado

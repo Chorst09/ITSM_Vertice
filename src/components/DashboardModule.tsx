@@ -795,7 +795,7 @@ export function DashboardModule({
           className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[62%] opacity-25 dark:opacity-55 bg-cover bg-center"
           style={{
             backgroundImage:
-              "url('/src/assets/images/service_desk_emerald_hero_1797425441674.jpg')",
+              "url('/src/assets/images/service_desk_real_hero_1797097669518.jpg')",
           }}
         />
         <div
@@ -1102,20 +1102,6 @@ export function DashboardModule({
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#38BDF8]" />
             <Filter className="w-3 h-3" />
           </span>
-
-          <select
-            aria-label="Filtrar por empresa cliente"
-            value={state.activeClientFilter}
-            onChange={(e) => setActiveClientFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#34D399] focus:outline-none max-w-[165px]"
-          >
-            <option value="all">Todas Empresas</option>
-            {state.clients.map((cli) => (
-              <option key={cli.id} value={cli.id}>
-                {cli.code} · {cli.name}
-              </option>
-            ))}
-          </select>
 
           <select
             aria-label="Filtrar por tipo de chamado"

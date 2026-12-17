@@ -1048,7 +1048,7 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
 
       {/* Barra de Navegação, Filtro de Cliente & Ações de Rack/Hardware */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#0B1216] border border-slate-200 dark:border-[#18262C] shadow-xs">
             {(
               [
@@ -1080,13 +1080,13 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
             })}
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5">
+          <div className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5">
             <Building2 className="w-3.5 h-3.5 text-[#34D399] shrink-0" />
             <select
               aria-label="Filtrar racks e hardware por cliente"
               value={clientScopeFilter}
               onChange={(e) => setClientScopeFilter(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
+              className="min-w-0 max-w-full truncate bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
             >
               <option value="global">
                 Cliente: {state.activeClientFilter === 'all' ? 'Todos os Clientes' : clientNamesById[state.activeClientFilter] ?? 'Filtrado'}
