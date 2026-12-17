@@ -58,8 +58,19 @@ jobs:
           test -n "$VPS_HOST" || { echo "::error::Defina o secret VPS_HOST"; exit 1; }
           test -n "$VPS_SSH_KEY" || { echo "::error::Defina o secret VPS_SSH_KEY"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          # Remove \r (chave colada no Windows) e garante a quebra de linha final.
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
+          if ! grep -q 'PRIVATE KEY-----' ~/.ssh/id_deploy; then
+            echo "::error::VPS_SSH_KEY não parece uma chave privada (deve começar com -----BEGIN ... PRIVATE KEY-----). Não cole o arquivo .pub."
+            exit 1
+          fi
+          if ! ssh-keygen -y -P '' -f ~/.ssh/id_deploy > /tmp/id_deploy.pub 2>/tmp/keyerr; then
+            echo "::error::Não consegui ler VPS_SSH_KEY: $(cat /tmp/keyerr). A chave tem senha (passphrase) ou foi colada incompleta. Gere uma nova sem passphrase."
+            exit 1
+          fi
+          echo "Impressão digital da chave usada no deploy (compare com a da VPS):"
+          ssh-keygen -lf /tmp/id_deploy.pub
           if [ -n "$VPS_KNOWN_HOSTS" ]; then
             printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
@@ -72,6 +83,8 @@ jobs:
             Port $VPS_PORT
             IdentityFile ~/.ssh/id_deploy
             IdentitiesOnly yes
+            BatchMode yes
+            PreferredAuthentications publickey
             ServerAliveInterval 30
           CFG
 
