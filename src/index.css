@@ -1,0 +1,281 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --app-canvas: #EEF4F6;
+  --app-surface: #FFFFFF;
+  --app-surface-subtle: #F4F9F8;
+  --app-rail: #080E11;
+  --app-border: #D5E5E0;
+  --app-text: #0A1916;
+  --app-text-muted: #4E6762;
+}
+
+.dark {
+  color-scheme: dark;
+  --app-canvas: #060A0D;
+  --app-surface: #0B1216;
+  --app-surface-subtle: #101A1F;
+  --app-rail: #080E11;
+  --app-border: #18262C;
+  --app-text: #F1F5F4;
+  --app-text-muted: #8FA3A0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--app-canvas);
+    color: var(--app-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark body {
+    background-color: #060A0D;
+    background-image:
+      radial-gradient(
+        ellipse 58% 40% at 18% -6%,
+        rgba(16, 185, 129, 0.11),
+        transparent 68%
+      ),
+      radial-gradient(
+        ellipse 45% 32% at 88% 0%,
+        rgba(14, 165, 233, 0.06),
+        transparent 65%
+      );
+    background-attachment: fixed;
+    letter-spacing: 0.004em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  input,
+  select,
+  textarea {
+    color: var(--app-text);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--app-text-muted);
+    opacity: 0.78;
+  }
+
+  option {
+    background-color: var(--app-surface);
+    color: var(--app-text);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+}
+
+/* Harmonização Emerald Obsidian para superfícies no modo escuro */
+.dark .bg-slate-900 {
+  background-color: #0B1216;
+  box-shadow: none;
+}
+
+.dark .bg-slate-950,
+.dark .bg-slate-950\/60,
+.dark .bg-slate-950\/50,
+.dark .bg-slate-950\/40 {
+  background-color: #080E11;
+}
+
+.dark .bg-slate-800,
+.dark .bg-slate-800\/80,
+.dark .bg-slate-800\/70 {
+  background-color: #101A1F;
+}
+
+.dark .border-slate-800,
+.dark .border-slate-800\/90,
+.dark .border-slate-800\/80 {
+  border-color: #18262C;
+}
+
+.dark .border-slate-700,
+.dark .border-slate-700\/80 {
+  border-color: #22353D;
+}
+
+/* Cartões luminosos com gradiente sutil por função (estilo Emerald Obsidian) */
+.luminous-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.9375rem;
+  border-width: 1px;
+  background-color: #FFFFFF;
+}
+
+.dark .luminous-card {
+  background: #0B1216;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
+}
+
+.luminous-cyan {
+  border-color: rgba(14, 165, 233, 0.32);
+  box-shadow: 0 4px 16px -8px rgba(14, 165, 233, 0.16);
+}
+.dark .luminous-cyan {
+  background: linear-gradient(145deg, #0B1B26 0%, #0A1116 55%, #080E12 100%);
+  border-color: rgba(56, 189, 248, 0.30);
+  box-shadow: 0 4px 18px -8px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(56, 189, 248, 0.10);
+}
+
+.luminous-emerald {
+  border-color: rgba(16, 185, 129, 0.34);
+  box-shadow: 0 4px 16px -8px rgba(16, 185, 129, 0.16);
+}
+.dark .luminous-emerald {
+  background: linear-gradient(145deg, #091F18 0%, #091211 55%, #080E10 100%);
+  border-color: rgba(52, 211, 153, 0.30);
+  box-shadow: 0 4px 18px -8px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(52, 211, 153, 0.10);
+}
+
+.luminous-rose {
+  border-color: rgba(244, 63, 94, 0.32);
+  box-shadow: 0 4px 16px -8px rgba(244, 63, 94, 0.16);
+}
+.dark .luminous-rose {
+  background: linear-gradient(145deg, #250D14 0%, #130B0F 55%, #0A0D10 100%);
+  border-color: rgba(244, 63, 94, 0.34);
+  box-shadow: 0 4px 18px -8px rgba(244, 63, 94, 0.24), inset 0 1px 0 rgba(251, 113, 133, 0.10);
+}
+
+.luminous-amber {
+  border-color: rgba(245, 158, 11, 0.34);
+  box-shadow: 0 4px 16px -8px rgba(245, 158, 11, 0.14);
+}
+.dark .luminous-amber {
+  background: linear-gradient(145deg, #21160A 0%, #12100C 55%, #0A0E10 100%);
+  border-color: rgba(251, 191, 36, 0.28);
+  box-shadow: 0 4px 18px -8px rgba(245, 158, 11, 0.20), inset 0 1px 0 rgba(251, 191, 36, 0.08);
+}
+
+.luminous-violet {
+  border-color: rgba(139, 92, 246, 0.30);
+  box-shadow: 0 4px 16px -8px rgba(139, 92, 246, 0.14);
+}
+.dark .luminous-violet {
+  background: linear-gradient(145deg, #161229 0%, #0D1118 55%, #090E12 100%);
+  border-color: rgba(167, 139, 250, 0.28);
+  box-shadow: 0 4px 18px -8px rgba(139, 92, 246, 0.20), inset 0 1px 0 rgba(167, 139, 250, 0.08);
+}
+
+.luminous-indigo {
+  border-color: rgba(20, 184, 166, 0.30);
+  box-shadow: 0 4px 16px -8px rgba(20, 184, 166, 0.14);
+}
+.dark .luminous-indigo {
+  background: linear-gradient(145deg, #091E1C 0%, #091214 55%, #080E11 100%);
+  border-color: rgba(45, 212, 191, 0.28);
+  box-shadow: 0 4px 18px -8px rgba(20, 184, 166, 0.20), inset 0 1px 0 rgba(45, 212, 191, 0.08);
+}
+
+.luminous-slate {
+  border-color: #D5E5E0;
+}
+.dark .luminous-slate {
+  background: #0B1216;
+  border-color: #18262C;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.36);
+}
+
+/* Blocos de ícone sólidos e vibrantes (estilo do print) */
+.icon-tile-cyan {
+  background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(14, 165, 233, 0.45);
+}
+
+.icon-tile-emerald {
+  background: linear-gradient(135deg, #34D399 0%, #059669 100%);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.45);
+}
+
+.icon-tile-rose {
+  background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(244, 63, 94, 0.45);
+}
+
+.icon-tile-amber {
+  background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(245, 158, 11, 0.42);
+}
+
+.icon-tile-violet {
+  background: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(139, 92, 246, 0.45);
+}
+
+.icon-tile-indigo {
+  background: linear-gradient(135deg, #2DD4BF 0%, #0D9488 100%);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(20, 184, 166, 0.45);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar sutil corporativa adaptada aos dois temas */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.48);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.22);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.42);
+}
