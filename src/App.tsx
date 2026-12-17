@@ -193,6 +193,8 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
     getDefaultModuleForRole(activeUser.role)
   );
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  // Ativo a abrir no CMDB (link de etiqueta QR "#ativo=<id>" ou aviso de garantia).
+  const [focusAsset, setFocusAsset] = useState<{ id: string; nonce: number } | null>(null);
   const [newTicketOpen, setNewTicketOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -303,6 +305,21 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
       setActiveModule(getDefaultModuleForRole(activeUser.role));
     }
   }, [activeUser.role, activeModule]);
+
+  useEffect(() => {
+    const openFromHash = () => {
+      const match = /^#ativo=([\w-]+)$/.exec(window.location.hash);
+      if (!match) return;
+      if (canAccessModule(activeUser.role, 'cmdb')) {
+        setActiveModule('cmdb');
+        setFocusAsset({ id: match[1], nonce: Date.now() });
+      }
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, [activeUser.role]);
 
   useEffect(() => {
     if (!canSwitchProfile && userSwitcherOpen) {
@@ -902,6 +919,9 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                             ) {
                               setSelectedTicketId(notif.entityId);
                             }
+                            if (notif.module === 'cmdb' && notif.entityId) {
+                              setFocusAsset({ id: notif.entityId, nonce: Date.now() });
+                            }
                             setNotificationsOpen(false);
                           }}
                           className={`w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors ${
@@ -1074,6 +1094,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                 <CmdbModule
                   globalSearch={globalSearch}
                   onSelectTicket={handleOpenTicket}
+                  focusAsset={focusAsset}
                 />
               )}
 

@@ -81,9 +81,10 @@ export interface KpiStatTileProps {
   label: string;
   value: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** null = sem dados do período anterior; omitido = indicador sem comparação. */
   delta?: KpiDelta | null;
   /** Ex.: "vs. 7 dias anteriores". */
-  comparisonLabel: string;
+  comparisonLabel?: string;
   footnote?: string;
   trend?: number[];
   trendLabel?: string;
@@ -135,6 +136,7 @@ export function KpiStatTile({
           </div>
           {trend && <Sparkline data={trend} label={trendLabel ?? label} />}
         </div>
+        {delta !== undefined && (
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
           {delta ? (
             <span
@@ -146,8 +148,9 @@ export function KpiStatTile({
           ) : (
             <span className="text-slate-400 dark:text-slate-500">sem dados do período anterior</span>
           )}
-          {delta && <span className="text-slate-500 dark:text-slate-400">{comparisonLabel}</span>}
+          {delta && comparisonLabel && <span className="text-slate-500 dark:text-slate-400">{comparisonLabel}</span>}
         </div>
+        )}
         {footnote && (
           <div className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{footnote}</div>
         )}

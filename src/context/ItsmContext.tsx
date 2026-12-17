@@ -474,6 +474,8 @@ interface ItsmContextValue {
     input: Omit<SslCertificateRecord, 'id'>
   ) => SslCertificateRecord;
   importDiscoveredAssets: (assets: Array<Omit<Asset, 'id'>>) => number;
+  /** Cria ou atualiza ativos pela tag (importação de planilha). */
+  importAssetsFromSpreadsheet: (rows: Array<Partial<Asset>>) => { created: number; updated: number };
   createOnCallShift: (input: Omit<OnCallShift, 'id'>) => OnCallShift;
   updateStatusComponent: (
     componentId: string,
@@ -735,6 +737,22 @@ export function ItsmProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         setServerSyncStatus(resp.ok ? 'synced' : 'offline');
+        if (resp.ok) {
+          // O servidor grava o histórico dos ativos alterados e o devolve aqui.
+          const data = (await resp.json().catch(() => null)) as {
+            assetHistory?: Record<string, Asset['history']>;
+          } | null;
+          const histories = data?.assetHistory;
+          if (histories && Object.keys(histories).length > 0) {
+            skipNextServerSaveRef.current = true;
+            setState((prev) => ({
+              ...prev,
+              assets: prev.assets.map((a) =>
+                histories[a.id] ? { ...a, history: histories[a.id] } : a
+              ),
+            }));
+          }
+        }
       } catch {
         setServerSyncStatus('offline');
       }
@@ -3765,6 +3783,65 @@ export function ItsmProvider({ children }: { children: React.ReactNode }) {
     return created.length;
   };
 
+  const importAssetsFromSpreadsheet = (
+    rows: Array<Partial<Asset>>
+  ): { created: number; updated: number } => {
+    const baseTs = Date.now();
+    const byTag = new Map(state.assets.map((a) => [a.tag.trim().toLowerCase(), a]));
+    const updates = new Map<string, Partial<Asset>>();
+    const created: Asset[] = [];
+    rows.forEach((fields, idx) => {
+      const tagKey = (fields.tag ?? '').trim().toLowerCase();
+      if (!tagKey) return;
+      const existing = byTag.get(tagKey);
+      if (existing) {
+        updates.set(existing.id, { ...(updates.get(existing.id) ?? {}), ...fields });
+        return;
+      }
+      const base: Asset = {
+        id: `ast-imp-${baseTs}-${idx}`,
+        tag: fields.tag!.trim(),
+        name: fields.name ?? fields.tag!.trim(),
+        type: fields.type ?? 'server',
+        status: fields.status ?? 'production',
+        criticality: fields.criticality ?? 'tier3',
+        clientId: fields.clientId ?? null,
+        ownerGroupId: state.groups[1]?.id ?? state.groups[0]?.id ?? '',
+        custodianName: fields.custodianName ?? '',
+        location: fields.location ?? '',
+        ipOrEndpoint: fields.ipOrEndpoint ?? '',
+        osOrVersion: fields.osOrVersion ?? '',
+        dependsOnIds: [],
+        costMonthlyBrl: fields.costMonthlyBrl ?? 0,
+        warrantyUntil: fields.warrantyUntil ?? '',
+        notes: 'Importado por planilha.',
+        ...fields,
+      } as Asset;
+      created.push({ ...base, monitoringConfig: buildDefaultMonitoringConfig(base) });
+      byTag.set(tagKey, base);
+    });
+    setState((prev) => ({
+      ...prev,
+      assets: [
+        ...created,
+        ...prev.assets.map((a) => (updates.has(a.id) ? { ...a, ...updates.get(a.id) } : a)),
+      ],
+      notifications: [
+        {
+          id: `notif-imp-${baseTs}`,
+          title: 'Planilha de ativos importada',
+          message: `${created.length} ativo(s) criado(s) e ${updates.size} atualizado(s).`,
+          severity: 'success' as const,
+          module: 'cmdb' as const,
+          createdAt: new Date(baseTs).toISOString(),
+          read: false,
+        },
+        ...prev.notifications,
+      ].slice(0, 60),
+    }));
+    return { created: created.length, updated: updates.size };
+  };
+
   const createOnCallShift = (
     input: Omit<OnCallShift, 'id'>
   ): OnCallShift => {
@@ -4392,6 +4469,7 @@ export function ItsmProvider({ children }: { children: React.ReactNode }) {
         addSoftwareLicense,
         addSslCertificate,
         importDiscoveredAssets,
+        importAssetsFromSpreadsheet,
         createOnCallShift,
         updateStatusComponent,
         toggleChatOpsConnector,

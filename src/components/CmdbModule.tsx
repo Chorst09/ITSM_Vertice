@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
   AppWindow,
   Box,
+  CalendarClock,
+  Landmark,
+  Wallet,
   Building2,
   Cpu,
   Database,
@@ -51,7 +53,22 @@ import {
   isRackMountableAssetType,
 } from '../utils/itil';
 import { AssetEngineeringWorkbench } from './cmdb/AssetEngineeringWorkbench';
-import { Datacenter360Scene } from './cmdb/Datacenter360Scene';
+import { AssetDetailDrawer } from './cmdb/AssetDetailDrawer';
+import { AssetImportModal } from './cmdb/AssetImportModal';
+import { AssetInventoryPanel, type WarrantyFilter } from './cmdb/AssetInventoryPanel';
+import { AssetLabelsModal } from './cmdb/AssetLabelsModal';
+import { KpiStatTile } from './charts/KpiStatTile';
+import {
+  computeDepreciation,
+  getLifecycleStage,
+  getWarrantyStatus,
+  isWarrantyRelevant,
+} from '../utils/assetLifecycle';
+
+// A cena 3D (three.js) é pesada: só baixa quando a aba é aberta.
+const Datacenter360Scene = lazy(() =>
+  import('./cmdb/Datacenter360Scene').then((m) => ({ default: m.Datacenter360Scene }))
+);
 import { DependencyTopologyMap } from './cmdb/DependencyTopologyMap';
 import { HardwareVisualThumbnail } from './cmdb/hardwareVisuals';
 import { RackElevationView } from './cmdb/RackElevationView';
@@ -59,6 +76,8 @@ import { RackElevationView } from './cmdb/RackElevationView';
 interface CmdbModuleProps {
   globalSearch: string;
   onSelectTicket: (ticketId: string) => void;
+  /** Ativo a abrir (link de etiqueta QR ou aviso de garantia). */
+  focusAsset?: { id: string; nonce: number } | null;
 }
 
 type CmdbViewMode =
@@ -77,7 +96,7 @@ const RACK_ACCENT_OPTIONS = [
   { hex: '#fbbf24', label: 'Âmbar' },
 ];
 
-export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
+export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbModuleProps) {
   const {
     state,
     nowMs,
@@ -88,8 +107,24 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
     addSoftwareLicense,
     addSslCertificate,
     importDiscoveredAssets,
+    importAssetsFromSpreadsheet,
   } = useItsm();
-  const [viewMode, setViewMode] = useState<CmdbViewMode>('datacenter360');
+  const [viewMode, setViewMode] = useState<CmdbViewMode>('inventory');
+  const [warrantyFilter, setWarrantyFilter] = useState<WarrantyFilter>('all');
+  const [detailAssetId, setDetailAssetId] = useState<string | null>(null);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [labelAssetIds, setLabelAssetIds] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    if (!focusAsset) return;
+    if (state.assets.some((a) => a.id === focusAsset.id)) {
+      setViewMode('inventory');
+      setSelectedAssetId(focusAsset.id);
+      setDetailAssetId(focusAsset.id);
+    }
+    // reage só a um novo pedido de foco
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusAsset?.nonce]);
   const [clientScopeFilter, setClientScopeFilter] = useState<string>('global');
 
   // Estados ITOM / Discovery / ITAM-SAM
@@ -123,7 +158,6 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
   );
   const [workbenchAssetId, setWorkbenchAssetId] = useState<string | null>(null);
   const [simulateOutage, setSimulateOutage] = useState(false);
-  const [typeFilter, setTypeFilter] = useState<AssetType | 'all'>('all');
   const [showNewAssetModal, setShowNewAssetModal] = useState(false);
   const [showNewRackModal, setShowNewRackModal] = useState(false);
 
@@ -210,16 +244,15 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
     });
   }, [state.assets, effectiveClientFilter, globalSearch]);
 
-  const filteredAssets = useMemo(() => {
-    if (typeFilter === 'all') return scopedAssets;
-    return scopedAssets.filter((a) => a.type === typeFilter);
-  }, [scopedAssets, typeFilter]);
-
   const selectedAsset =
     scopedAssets.find((a) => a.id === selectedAssetId) ??
     scopedAssets.find((a) => a.type === 'server' && a.rackId) ??
     scopedAssets[0] ??
     null;
+
+  const detailAsset = detailAssetId
+    ? state.assets.find((a) => a.id === detailAssetId) ?? null
+    : null;
 
   const workbenchAsset = workbenchAssetId
     ? state.assets.find((a) => a.id === workbenchAssetId) ?? null
@@ -295,14 +328,38 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
       (acc, a) => acc + (a.hostedApps?.length ?? 0),
       0
     );
+    let bookValue = 0;
+    let withPurchaseData = 0;
+    let inUse = 0;
+    let inStock = 0;
+    const warrantyBuckets = { expired: 0, d30: 0, d60: 0, d90: 0 };
+    scopedAssets.forEach((a) => {
+      const dep = computeDepreciation(a, nowMs);
+      if (dep) {
+        bookValue += dep.bookValue;
+        withPurchaseData += 1;
+      }
+      const stage = getLifecycleStage(a);
+      if (stage === 'in_use') inUse += 1;
+      if (stage === 'in_stock') inStock += 1;
+      if (isWarrantyRelevant(a)) {
+        const w = getWarrantyStatus(a, nowMs).state;
+        if (w === 'expired' || w === 'd30' || w === 'd60' || w === 'd90') warrantyBuckets[w] += 1;
+      }
+    });
     return {
+      bookValue,
+      withPurchaseData,
+      inUse,
+      inStock,
+      warrantyBuckets,
       totalCost,
       totalKw: (totalWatts / 1000).toFixed(2),
       racksCount: scopedRacks.length,
       totalApps,
       clientParkCount: clientParkAssets.length,
     };
-  }, [scopedAssets, scopedRacks, clientParkAssets.length]);
+  }, [scopedAssets, scopedRacks, clientParkAssets.length, nowMs]);
 
   const handleOpenNewRackModal = () => {
     const nextIdx = state.racks.length + 1;
@@ -987,63 +1044,48 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
 
   return (
     <div className="space-y-5">
-      {/* Cabeçalho KPIs Luminosos CMDB & Datacenter */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="luminous-card luminous-cyan p-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Racks Dedicados / Ativos
-            </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-              {metrics.racksCount} racks · {scopedAssets.length} ICs
-            </p>
-          </div>
-          <div className="w-9 h-9 rounded-xl icon-tile-cyan flex items-center justify-center shrink-0">
-            <Server className="w-4 h-4" />
-          </div>
-        </div>
-
-        <div className="luminous-card luminous-indigo p-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Carga Elétrica Datacenter
-            </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-              {metrics.totalKw} kW
-            </p>
-          </div>
-          <div className="w-9 h-9 rounded-xl icon-tile-indigo flex items-center justify-center shrink-0">
-            <Zap className="w-4 h-4" />
-          </div>
-        </div>
-
-        <div className="luminous-card luminous-amber p-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Apps & Runbooks Mapeados
-            </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-              {metrics.totalApps} aplicações
-            </p>
-          </div>
-          <div className="w-9 h-9 rounded-xl icon-tile-amber flex items-center justify-center shrink-0">
-            <Activity className="w-4 h-4" />
-          </div>
-        </div>
-
-        <div className="luminous-card luminous-emerald p-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              TCO Mensal Infraestrutura
-            </p>
-            <p className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
-              {formatCurrencyBrl(metrics.totalCost)}
-            </p>
-          </div>
-          <div className="w-9 h-9 rounded-xl icon-tile-emerald flex items-center justify-center shrink-0">
-            <HardDrive className="w-4 h-4" />
-          </div>
-        </div>
+      {/* Indicadores de ativos */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiStatTile
+          label="Ativos"
+          value={scopedAssets.length.toLocaleString('pt-BR')}
+          icon={Server}
+          footnote={`${metrics.inUse} em uso · ${metrics.inStock} em estoque · ${metrics.racksCount} racks`}
+          onClick={() => {
+            setWarrantyFilter('all');
+            setViewMode('inventory');
+          }}
+        />
+        <KpiStatTile
+          label="Garantias vencendo em 90 dias"
+          value={(metrics.warrantyBuckets.d30 + metrics.warrantyBuckets.d60 + metrics.warrantyBuckets.d90).toLocaleString('pt-BR')}
+          icon={CalendarClock}
+          footnote={
+            metrics.warrantyBuckets.expired > 0
+              ? `${metrics.warrantyBuckets.expired} já vencida(s) · ${metrics.warrantyBuckets.d30} em até 30 dias`
+              : `${metrics.warrantyBuckets.d30} em até 30 dias`
+          }
+          onClick={() => {
+            setWarrantyFilter(metrics.warrantyBuckets.d30 > 0 ? 'd30' : 'd90');
+            setViewMode('inventory');
+          }}
+        />
+        <KpiStatTile
+          label="Valor contábil"
+          value={metrics.withPurchaseData > 0 ? formatCurrencyBrl(metrics.bookValue) : '—'}
+          icon={Landmark}
+          footnote={
+            metrics.withPurchaseData > 0
+              ? `Depreciação linear de ${metrics.withPurchaseData} ativo(s) com dados de compra`
+              : 'Preencha data e valor de compra na ficha do ativo'
+          }
+        />
+        <KpiStatTile
+          label="Custo mensal"
+          value={formatCurrencyBrl(metrics.totalCost)}
+          icon={Wallet}
+          footnote={`${metrics.totalKw} kW de carga · ${metrics.totalApps} aplicações mapeadas`}
+        />
       </div>
 
       {/* Barra de Navegação, Filtro de Cliente & Ações de Rack/Hardware */}
@@ -1052,12 +1094,12 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
           <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#0B1216] border border-slate-200 dark:border-[#18262C] shadow-xs">
             {(
               [
-                { id: 'datacenter360', label: 'Sala 360° Datacenter', icon: Box },
-                { id: 'racks', label: 'Racks 42U & Hardware', icon: Server },
-                { id: 'client_park', label: `Parque do Cliente (${metrics.clientParkCount})`, icon: Laptop },
-                { id: 'topology', label: 'Topologia & Impacto', icon: Layers },
-                { id: 'inventory', label: 'Inventário & Custos', icon: Table2 },
-                { id: 'itom_itam', label: 'Observabilidade & ITAM', icon: Radio },
+                { id: 'inventory', label: 'Inventário', icon: Table2 },
+                { id: 'client_park', label: `Parque do cliente (${metrics.clientParkCount})`, icon: Laptop },
+                { id: 'racks', label: 'Racks', icon: Server },
+                { id: 'datacenter360', label: 'Sala 3D', icon: Box },
+                { id: 'topology', label: 'Topologia e impacto', icon: Layers },
+                { id: 'itom_itam', label: 'Observabilidade e ITAM', icon: Radio },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -1112,16 +1154,16 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
-            {simulateOutage ? 'Simulação Ativa' : 'Simular Queda'}
+            {simulateOutage ? 'Simulação ativa' : 'Simular queda'}
           </button>
 
           <button
             type="button"
             onClick={handleOpenNewRackModal}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-50 dark:bg-cyan-950/50 px-3 py-2 text-xs font-semibold text-cyan-800 dark:text-cyan-300 hover:brightness-105 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#18262C] dark:bg-[#0B1216] dark:text-slate-200 dark:hover:bg-white/5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            Novo Rack (Cliente)
+            Novo rack
           </button>
 
           <button
@@ -1133,10 +1175,10 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
               }
               setShowNewAssetModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110 whitespace-nowrap shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
-            Adicionar Hardware
+            Novo ativo
           </button>
         </div>
       </div>
@@ -1145,16 +1187,24 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
       {viewMode === 'datacenter360' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div className="xl:col-span-8">
-            <Datacenter360Scene
-              racks={scopedRacks}
-              assets={scopedAssets}
-              clientNamesById={clientNamesById}
-              selectedAssetId={selectedAsset?.id ?? ''}
-              impactedAssetIds={impactedAssetIds}
-              simulateOutage={simulateOutage}
-              onSelectAsset={(id) => setSelectedAssetId(id)}
-              onToggleSimulateOutage={() => setSimulateOutage((v) => !v)}
-            />
+            <Suspense
+              fallback={
+                <div className="flex h-[480px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-xs text-slate-500 dark:border-[#18262C] dark:bg-[#0B1216] dark:text-slate-400">
+                  Carregando a sala 3D…
+                </div>
+              }
+            >
+              <Datacenter360Scene
+                racks={scopedRacks}
+                assets={scopedAssets}
+                clientNamesById={clientNamesById}
+                selectedAssetId={selectedAsset?.id ?? ''}
+                impactedAssetIds={impactedAssetIds}
+                simulateOutage={simulateOutage}
+                onSelectAsset={(id) => setSelectedAssetId(id)}
+                onToggleSimulateOutage={() => setSimulateOutage((v) => !v)}
+              />
+            </Suspense>
           </div>
           <div className="xl:col-span-4">{renderSelectedInspector()}</div>
         </div>
@@ -1492,141 +1542,60 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
         </div>
       )}
 
-      {/* MODO 4: Inventário Completo, SO, Apps & Custos */}
+      {/* MODO 4: Inventário de ativos (tela inicial) */}
       {viewMode === 'inventory' && (
-        <div className="luminous-card luminous-slate overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <HardDrive className="w-4 h-4 text-cyan-500" />
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Inventário Completo de Hardware, SO & Documentação
-              </h3>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+        <div className="space-y-4">
+          {(metrics.warrantyBuckets.expired > 0 ||
+            metrics.warrantyBuckets.d30 + metrics.warrantyBuckets.d60 + metrics.warrantyBuckets.d90 > 0) && (
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3 dark:border-amber-500/20 dark:bg-amber-500/5">
+              <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                <CalendarClock className="h-4 w-4" />
+                Garantias
+              </span>
               {(
                 [
-                  { id: 'all', label: 'Todos' },
-                  { id: 'server', label: 'Servidores' },
-                  { id: 'storage', label: 'Storages' },
-                  { id: 'switch', label: 'Switches' },
-                  { id: 'firewall', label: 'Firewalls' },
-                  { id: 'access_point', label: 'Access Points' },
-                  { id: 'desktop', label: 'Desktops' },
-                  { id: 'notebook', label: 'Notebooks' },
-                  { id: 'tablet', label: 'Tablets' },
-                  { id: 'monitor', label: 'Monitores' },
-                  { id: 'printer', label: 'Impressoras' },
-                  { id: 'database', label: 'Bancos' },
-                  { id: 'software', label: 'Aplicações' },
+                  { id: 'expired', label: 'Vencidas', count: metrics.warrantyBuckets.expired },
+                  { id: 'd30', label: 'Até 30 dias', count: metrics.warrantyBuckets.d30 },
+                  { id: 'd60', label: '31 a 60 dias', count: metrics.warrantyBuckets.d60 },
+                  { id: 'd90', label: '61 a 90 dias', count: metrics.warrantyBuckets.d90 },
                 ] as const
-              ).map((f) => (
+              ).map((b) => (
                 <button
-                  key={f.id}
+                  key={b.id}
                   type="button"
-                  onClick={() => setTypeFilter(f.id)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    typeFilter === f.id
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  disabled={b.count === 0}
+                  aria-pressed={warrantyFilter === b.id}
+                  onClick={() => setWarrantyFilter(warrantyFilter === b.id ? 'all' : b.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:cursor-default disabled:opacity-50 ${
+                    warrantyFilter === b.id
+                      ? 'border-amber-500 bg-amber-500 text-white'
+                      : 'border-amber-200 bg-white text-amber-900 hover:border-amber-400 dark:border-amber-500/30 dark:bg-transparent dark:text-amber-200'
                   }`}
                 >
-                  {f.label}
+                  {b.label}
+                  <span className="font-semibold tabular-nums">{b.count}</span>
                 </button>
               ))}
+              <span className="text-[11px] text-amber-800/80 dark:text-amber-200/70">
+                Avisos automáticos chegam no sino 30 dias antes do vencimento.
+              </span>
             </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 px-4">Tag CMDB</th>
-                  <th className="py-2.5 px-4">Hardware / Sistema Operacional</th>
-                  <th className="py-2.5 px-4">Rack / Uplink Rede</th>
-                  <th className="py-2.5 px-4">Cliente</th>
-                  <th className="py-2.5 px-4">Apps / Docs</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4 text-right">Engenharia</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs">
-                {filteredAssets.map((asset) => {
-                  const ownerClient = state.clients.find(
-                    (c) => c.id === asset.clientId
-                  );
-                  return (
-                    <tr
-                      key={asset.id}
-                      onClick={() => setSelectedAssetId(asset.id)}
-                      className={`cursor-pointer transition-colors ${
-                        selectedAsset?.id === asset.id
-                          ? 'bg-sky-50/70 dark:bg-cyan-950/30'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                      }`}
-                    >
-                      <td className="py-3 px-4 font-mono font-semibold text-slate-700 dark:text-cyan-300 whitespace-nowrap">
-                        <div>{asset.tag}</div>
-                        <div className="text-[10px] font-normal text-slate-400">
-                          {asset.ipOrEndpoint}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
-                          {renderAssetIcon(asset.type)}
-                          <div>
-                            <div>{asset.name}</div>
-                            <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-                              {asset.hardwareModel ? `${asset.hardwareModel} · ` : ''}
-                              {asset.osOrVersion}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300">
-                        {asset.rackId
-                          ? `${asset.rackId} · U${asset.uPosition} (${asset.uHeight ?? 2}U)`
-                          : asset.uplinkPortOrSsid || 'Cloud / Remoto'}
-                      </td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {ownerClient ? ownerClient.name : 'Infraestrutura MSP'}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                        {asset.hostedApps?.length ?? 0} apps · {asset.networkInterfaces?.length ?? 0} NICs
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span
-                          className={`font-semibold ${
-                            asset.status === 'incident'
-                              ? 'text-red-600 dark:text-red-400'
-                              : asset.status === 'maintenance'
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-emerald-700 dark:text-emerald-400'
-                          }`}
-                        >
-                          {ASSET_STATUS_LABELS[asset.status]}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedAssetId(asset.id);
-                            setWorkbenchAssetId(asset.id);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-50 dark:bg-cyan-950/60 px-2.5 py-1 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 hover:brightness-105"
-                        >
-                          <SlidersHorizontal className="w-3 h-3" />
-                          Abrir Ficha
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          )}
+          <AssetInventoryPanel
+            assets={scopedAssets}
+            clients={state.clients}
+            users={state.users}
+            nowMs={nowMs}
+            selectedAssetId={detailAssetId}
+            warrantyFilter={warrantyFilter}
+            onWarrantyFilterChange={setWarrantyFilter}
+            onOpenAsset={(id) => {
+              setSelectedAssetId(id);
+              setDetailAssetId(id);
+            }}
+            onImport={() => setShowImportModal(true)}
+            onPrintLabels={(ids) => setLabelAssetIds(ids)}
+          />
         </div>
       )}
 
@@ -2844,6 +2813,38 @@ export function CmdbModule({ globalSearch, onSelectTicket }: CmdbModuleProps) {
             </form>
           </div>
         </div>
+      )}
+
+      {detailAsset && !workbenchAsset && (
+        <AssetDetailDrawer
+          asset={detailAsset}
+          clients={state.clients}
+          users={state.users}
+          nowMs={nowMs}
+          onClose={() => setDetailAssetId(null)}
+          onUpdate={(patch) => updateAsset(detailAsset.id, patch)}
+          onOpenWorkbench={() => setWorkbenchAssetId(detailAsset.id)}
+          onPrintLabel={() => setLabelAssetIds([detailAsset.id])}
+        />
+      )}
+
+      {showImportModal && (
+        <AssetImportModal
+          existingAssets={state.assets}
+          clients={state.clients}
+          onClose={() => setShowImportModal(false)}
+          onImport={importAssetsFromSpreadsheet}
+        />
+      )}
+
+      {labelAssetIds && (
+        <AssetLabelsModal
+          assets={labelAssetIds
+            .map((id) => assetsById[id])
+            .filter((a): a is (typeof state.assets)[number] => Boolean(a))}
+          clients={state.clients}
+          onClose={() => setLabelAssetIds(null)}
+        />
       )}
 
       {/* Workbench Completo: SO, Aplicações, Documentação, Rede & Políticas */}
