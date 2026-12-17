@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ticket } from '../src/types/itsm';
-import { buildTicketHeatmap, buildTicketTrend } from '../src/utils/dashboardMetrics';
+import { buildPeriodKpis, buildTicketHeatmap, buildTicketTrend, formatHoursCompact } from '../src/utils/dashboardMetrics';
 
 function ticket(partial: Partial<Ticket>): Ticket {
   return {
@@ -61,5 +61,37 @@ describe('buildTicketHeatmap', () => {
     expect(cells).toHaveLength(30);
     expect(cells.find((c) => c.day === 'Qua' && c.hour === '10h')?.count).toBe(2);
     expect(cells.reduce((s, c) => s + c.count, 0)).toBe(2);
+  });
+});
+
+describe('buildPeriodKpis', () => {
+  it('compara o período atual com o anterior', () => {
+    const d = (day: number, h = 10) => new Date(2026, 11, day, h).toISOString();
+    const tickets = [
+      // atual (últimos 7 dias até 16/12 15h)
+      ticket({ id: '1', createdAt: d(14), resolvedAt: d(14, 14), slaResolutionDueAt: d(15) }),
+      ticket({ id: '2', createdAt: d(15), resolvedAt: d(16, 10), slaResolutionDueAt: d(15, 12), csat: { rating: 4, comment: '', submittedAt: d(16, 11), respondentName: 'x' } }),
+      ticket({ id: '3', createdAt: d(16) }),
+      // anterior
+      ticket({ id: '4', createdAt: d(5), resolvedAt: d(6), slaResolutionDueAt: d(7) }),
+    ];
+    const { current, previous } = buildPeriodKpis(tickets, '7d', NOW);
+    expect(current.opened).toBe(3);
+    expect(current.resolved).toBe(2);
+    expect(current.slaMetPct).toBe(50);
+    expect(current.avgResolutionHours).toBeCloseTo((4 + 24) / 2);
+    expect(current.csatAvg).toBe(4);
+    expect(previous.opened).toBe(1);
+    expect(previous.slaMetPct).toBe(100);
+    expect(previous.csatAvg).toBeNull();
+  });
+});
+
+describe('formatHoursCompact', () => {
+  it('escolhe a unidade adequada', () => {
+    expect(formatHoursCompact(null)).toBe('—');
+    expect(formatHoursCompact(0.5)).toBe('30 min');
+    expect(formatHoursCompact(3.25)).toBe('3,3 h');
+    expect(formatHoursCompact(72)).toBe('3,0 d');
   });
 });

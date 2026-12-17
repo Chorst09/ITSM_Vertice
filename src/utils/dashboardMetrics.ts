@@ -159,3 +159,90 @@ export function buildTicketHeatmap(tickets: Ticket[]): HeatmapCell[] {
     HEATMAP_HOURS.map((hour) => ({ day, hour, count: counts.get(`${day}|${hour}`) ?? 0 }))
   );
 }
+
+export interface PeriodWindow {
+  start: number;
+  end: number;
+  prevStart: number;
+  prevEnd: number;
+}
+
+/** Janela do período atual e da janela anterior de mesmo tamanho. */
+export function getPeriodWindow(period: DashboardPeriod, nowMs: number = Date.now()): PeriodWindow {
+  const end = nowMs;
+  let start: number;
+  if (period === 'today') start = startOfDay(nowMs);
+  else start = nowMs - ({ '7d': 7, '30d': 30, '90d': 90 } as const)[period] * DAY_MS;
+  const span = end - start;
+  return { start, end, prevStart: start - span, prevEnd: start };
+}
+
+export interface KpiSnapshot {
+  opened: number;
+  resolved: number;
+  /** % de chamados resolvidos dentro do prazo de SLA (null sem resoluções). */
+  slaMetPct: number | null;
+  /** Tempo médio entre abertura e resolução, em horas (null sem resoluções). */
+  avgResolutionHours: number | null;
+  /** Média das avaliações CSAT (1 a 5) recebidas no período. */
+  csatAvg: number | null;
+  csatCount: number;
+}
+
+function snapshotFor(tickets: Ticket[], start: number, end: number): KpiSnapshot {
+  let opened = 0;
+  let resolved = 0;
+  let met = 0;
+  let resolutionMsSum = 0;
+  let csatSum = 0;
+  let csatCount = 0;
+  const inRange = (ms: number | null) => ms !== null && ms >= start && ms < end;
+
+  for (const t of tickets) {
+    if (t.mergedIntoTicketId) continue;
+    const created = parseMs(t.createdAt);
+    if (inRange(created)) opened += 1;
+    const resolvedAt = parseMs(t.resolvedAt);
+    if (inRange(resolvedAt) && resolvedAt !== null) {
+      resolved += 1;
+      const due = parseMs(t.slaResolutionDueAt);
+      if (due === null || resolvedAt <= due) met += 1;
+      if (created !== null) resolutionMsSum += Math.max(0, resolvedAt - created);
+    }
+    if (t.csat && inRange(parseMs(t.csat.submittedAt))) {
+      csatSum += t.csat.rating;
+      csatCount += 1;
+    }
+  }
+
+  return {
+    opened,
+    resolved,
+    slaMetPct: resolved > 0 ? Math.round((met / resolved) * 100) : null,
+    avgResolutionHours: resolved > 0 ? resolutionMsSum / resolved / HOUR_MS : null,
+    csatAvg: csatCount > 0 ? Math.round((csatSum / csatCount) * 10) / 10 : null,
+    csatCount,
+  };
+}
+
+/** Indicadores do período atual e do período anterior, para cálculo de variação. */
+export function buildPeriodKpis(
+  tickets: Ticket[],
+  period: DashboardPeriod,
+  nowMs: number = Date.now()
+): { current: KpiSnapshot; previous: KpiSnapshot; window: PeriodWindow } {
+  const window = getPeriodWindow(period, nowMs);
+  return {
+    current: snapshotFor(tickets, window.start, window.end),
+    previous: snapshotFor(tickets, window.prevStart, window.prevEnd),
+    window,
+  };
+}
+
+/** Formata horas como "45 min", "3,5 h" ou "2,1 d". */
+export function formatHoursCompact(hours: number | null): string {
+  if (hours === null) return '—';
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;
+  if (hours < 48) return `${hours.toFixed(1).replace('.', ',')} h`;
+  return `${(hours / 24).toFixed(1).replace('.', ',')} d`;
+}
