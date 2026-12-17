@@ -9,7 +9,3 @@ coverage/
 
 # Dados locais (modo arquivo): nunca versionar senhas nem dados de clientes
 data/
-
-# Capturas da verificação visual e área de trabalho do scroll-craft
-lab/
-scrollcraft/builds/*/lab/
