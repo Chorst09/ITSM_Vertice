@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   Activity,
@@ -33,24 +33,10 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { AdminModule } from './components/AdminModule';
-import { CatalogModule } from './components/CatalogModule';
-import { ChangesProblemsModule } from './components/ChangesProblemsModule';
-import { ClientsModule } from './components/ClientsModule';
-import { CmdbModule } from './components/CmdbModule';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
-import { DashboardModule } from './components/DashboardModule';
-import { EmailAlertsSection } from './components/EmailAlertsSection';
-import { FeedModule } from './components/FeedModule';
-import { GovernanceProcessesModule } from './components/GovernanceProcessesModule';
-import { HomeShowcaseModule } from './components/HomeShowcaseModule';
-import { KnowledgeModule } from './components/KnowledgeModule';
 import { LoginScreen } from './components/LoginScreen';
-import { MonitoringModule } from './components/MonitoringModule';
 import { NewTicketModal } from './components/NewTicketModal';
-import { RequesterPortalModule } from './components/RequesterPortalModule';
 import { TicketDetailPanel } from './components/TicketDetailPanel';
-import { TicketsModule } from './components/TicketsModule';
 import { UserAvatar } from './components/UserAvatar';
 import { CompanyLogoMark } from './components/CompanyLogo';
 import { ItsmProvider, useItsm } from './context/ItsmContext';
@@ -64,6 +50,38 @@ import {
   resolveContextualCompanyForBranding,
   USER_ROLE_SHORT_LABELS,
 } from './utils/rbac';
+
+// Módulos carregados sob demanda: cada tela vira um pacote separado e só é
+// baixada quando o usuário a abre (ex.: a sala 3D do CMDB e o editor BPMN).
+const AdminModule = lazy(() => import('./components/AdminModule').then((m) => ({ default: m.AdminModule })));
+const CatalogModule = lazy(() => import('./components/CatalogModule').then((m) => ({ default: m.CatalogModule })));
+const ChangesProblemsModule = lazy(() => import('./components/ChangesProblemsModule').then((m) => ({ default: m.ChangesProblemsModule })));
+const ClientsModule = lazy(() => import('./components/ClientsModule').then((m) => ({ default: m.ClientsModule })));
+const CmdbModule = lazy(() => import('./components/CmdbModule').then((m) => ({ default: m.CmdbModule })));
+const DashboardModule = lazy(() => import('./components/DashboardModule').then((m) => ({ default: m.DashboardModule })));
+const EmailAlertsSection = lazy(() => import('./components/EmailAlertsSection').then((m) => ({ default: m.EmailAlertsSection })));
+const FeedModule = lazy(() => import('./components/FeedModule').then((m) => ({ default: m.FeedModule })));
+const GovernanceProcessesModule = lazy(() => import('./components/GovernanceProcessesModule').then((m) => ({ default: m.GovernanceProcessesModule })));
+const HomeShowcaseModule = lazy(() => import('./components/HomeShowcaseModule').then((m) => ({ default: m.HomeShowcaseModule })));
+const KnowledgeModule = lazy(() => import('./components/KnowledgeModule').then((m) => ({ default: m.KnowledgeModule })));
+const MonitoringModule = lazy(() => import('./components/MonitoringModule').then((m) => ({ default: m.MonitoringModule })));
+const RequesterPortalModule = lazy(() => import('./components/RequesterPortalModule').then((m) => ({ default: m.RequesterPortalModule })));
+const TicketsModule = lazy(() => import('./components/TicketsModule').then((m) => ({ default: m.TicketsModule })));
+
+function ModuleLoadingFallback() {
+  return (
+    <div role="status" aria-live="polite" className="space-y-4 animate-pulse">
+      <div className="h-24 rounded-2xl bg-slate-200/70 dark:bg-white/5" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-28 rounded-2xl bg-slate-200/70 dark:bg-white/5" />
+        ))}
+      </div>
+      <div className="h-72 rounded-2xl bg-slate-200/70 dark:bg-white/5" />
+      <span className="sr-only">Carregando módulo…</span>
+    </div>
+  );
+}
 
 const NAV_ITEMS: {
   id: AppModule;
@@ -1127,6 +1145,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-6"
             >
+              <Suspense fallback={<ModuleLoadingFallback />}>
               {activeModule === 'home' && (
                 <HomeShowcaseModule
                   onOpenNewTicket={() => setNewTicketOpen(true)}
@@ -1222,6 +1241,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               {activeModule === 'admin' && (
                 <AdminModule onNavigateModule={setActiveModule} />
               )}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

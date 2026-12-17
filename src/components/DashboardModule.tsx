@@ -60,6 +60,7 @@ import {
 } from './charts/TicketSlaCharts';
 import { PriorityText, SlaInlineIndicator, StatusText } from './StatusIndicator';
 import { UserAvatar } from './UserAvatar';
+import { buildTicketHeatmap, buildTicketTrend, type DashboardPeriod } from '../utils/dashboardMetrics';
 
 interface DashboardModuleProps {
   onNavigateModule: (mod: AppModule) => void;
@@ -72,7 +73,7 @@ type DashboardPerspective =
   | 'tiers'
   | 'queues'
   | 'cmdb_heat';
-type PeriodRange = 'today' | '7d' | '30d' | '90d';
+type PeriodRange = DashboardPeriod;
 type TierFilter = 'all' | 'grp-n1' | 'grp-n2' | 'grp-n3' | 'grp-sec';
 type StatusFilter =
   | 'all'
@@ -749,55 +750,14 @@ export function DashboardModule({
     return [...pool].sort((a, b) => rank[a.bucket] - rank[b.bucket]);
   }, [analyzedSlaTickets, slaStatusFilter]);
 
-  const trendData = useMemo(() => {
-    const extraOpen = Math.max(0, scopedTickets.length - 4);
-    if (period === 'today') {
-      return [
-        { label: '08h', opened: 4, resolved: 3, slaTarget: 5 },
-        { label: '10h', opened: 7 + Math.min(extraOpen, 4), resolved: 6, slaTarget: 6 },
-        { label: '12h', opened: 5, resolved: 6, slaTarget: 6 },
-        { label: '14h', opened: 12, resolved: 9, slaTarget: 10 },
-        { label: '16h', opened: 6, resolved: 8, slaTarget: 7 },
-        { label: '18h', opened: 3, resolved: 5, slaTarget: 4 },
-      ];
-    }
-    if (period === '30d') {
-      return [
-        { label: 'Sem 1', opened: 22, resolved: 20, slaTarget: 21 },
-        { label: 'Sem 2', opened: 26, resolved: 24, slaTarget: 25 },
-        { label: 'Sem 3', opened: 29, resolved: 27, slaTarget: 28 },
-        { label: 'Sem 4', opened: 54 + extraOpen, resolved: 42, slaTarget: 45 },
-        { label: 'Atual', opened: 34, resolved: 31, slaTarget: 32 },
-      ];
-    }
-    if (period === '90d') {
-      return [
-        { label: 'Out', opened: 112, resolved: 108, slaTarget: 110 },
-        { label: 'Nov', opened: 168, resolved: 152, slaTarget: 155 },
-        { label: 'Dez', opened: 128 + extraOpen, resolved: 124, slaTarget: 126 },
-      ];
-    }
-    return [
-      { label: 'Seg', opened: 10, resolved: 9, slaTarget: 10 },
-      { label: 'Ter', opened: 13, resolved: 12, slaTarget: 12 },
-      { label: 'Qua', opened: 9, resolved: 11, slaTarget: 10 },
-      { label: 'Qui', opened: 22, resolved: 17, slaTarget: 18 },
-      { label: 'Sex', opened: 14 + Math.min(extraOpen, 5), resolved: 13, slaTarget: 14 },
-      { label: 'Sáb', opened: 4, resolved: 5, slaTarget: 4 },
-      { label: 'Hoje', opened: scopedTickets.length, resolved: Math.max(1, metrics.resolvedCount), slaTarget: 5 },
-    ];
-  }, [period, scopedTickets.length, metrics.resolvedCount]);
+  // Recalcula no máximo uma vez por minuto (nowMs avança a cada segundo).
+  const nowMinute = Math.floor(nowMs / 60000);
+  const trendData = useMemo(
+    () => buildTicketTrend(scopedTickets, period, nowMinute * 60000),
+    [scopedTickets, period, nowMinute]
+  );
 
-  const heatmapCells = useMemo(() => {
-    const base = [
-      ['Seg', '08h', 5], ['Seg', '10h', 9], ['Seg', '12h', 4], ['Seg', '14h', 8], ['Seg', '16h', 6], ['Seg', '18h', 2],
-      ['Ter', '08h', 4], ['Ter', '10h', 11], ['Ter', '12h', 6], ['Ter', '14h', 9], ['Ter', '16h', 7], ['Ter', '18h', 3],
-      ['Qua', '08h', 3], ['Qua', '10h', 7], ['Qua', '12h', 5], ['Qua', '14h', 6], ['Qua', '16h', 8], ['Qua', '18h', 2],
-      ['Qui', '08h', 6], ['Qui', '10h', 12], ['Qui', '12h', 5], ['Qui', '14h', 10], ['Qui', '16h', 9], ['Qui', '18h', 4],
-      ['Sex', '08h', 4], ['Sex', '10h', 8 + Math.max(0, scopedTickets.length - 6)], ['Sex', '12h', 3], ['Sex', '14h', 7], ['Sex', '16h', 5], ['Sex', '18h', 1],
-    ] as const;
-    return base.map(([day, hour, count]) => ({ day, hour, count }));
-  }, [scopedTickets.length]);
+  const heatmapCells = useMemo(() => buildTicketHeatmap(scopedTickets), [scopedTickets]);
 
   const handleExportCsv = () => {
     const headers = ['Codigo', 'Titulo', 'Tipo', 'Prioridade', 'Status', 'Grupo', 'Empresa'];
