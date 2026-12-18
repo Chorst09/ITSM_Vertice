@@ -86,29 +86,29 @@ export const SLA_BUCKET_META: Record<
     label: 'No Prazo',
     shortLabel: 'No Prazo',
     detail: 'Dentro da janela contratada',
-    color: '#3B82F6',
-    gradientTo: '#22d3ee',
+    color: '#73BF69',
+    gradientTo: '#56A64B',
   },
   at_risk: {
     label: 'Perto de Vencer',
     shortLabel: 'A Vencer',
     detail: '≥ 75% do prazo ou ≤ 45 min',
-    color: '#f59e0b',
-    gradientTo: '#fbbf24',
+    color: '#FF9830',
+    gradientTo: '#FA6400',
   },
   breached: {
     label: 'SLA Estourado',
     shortLabel: 'Estourado',
     detail: 'Prazo de resolução expirado',
-    color: '#f43f5e',
-    gradientTo: '#be123c',
+    color: '#F2495C',
+    gradientTo: '#C4162A',
   },
   met: {
     label: 'Entregues no Prazo',
     shortLabel: 'Cumpridos',
     detail: 'Resolvidos antes do limite',
-    color: '#38bdf8',
-    gradientTo: '#6366f1',
+    color: '#5794F2',
+    gradientTo: '#3274D9',
   },
 };
 
@@ -663,7 +663,7 @@ export function TicketSlaByPriorityChart({
                   width={barW}
                   height={onTrackH}
                   rx={3}
-                  fill="#3B82F6"
+                  fill="#73BF69"
                   filter={isHover ? `url(#${uid}-glow)` : undefined}
                   initial={{ scaleY: 0 }}
                   animate={{ scaleY: 1 }}
@@ -679,7 +679,7 @@ export function TicketSlaByPriorityChart({
                   width={barW}
                   height={riskH}
                   rx={3}
-                  fill="#f59e0b"
+                  fill="#FF9830"
                   filter={isHover ? `url(#${uid}-glow)` : undefined}
                   initial={{ scaleY: 0 }}
                   animate={{ scaleY: 1 }}
@@ -695,7 +695,7 @@ export function TicketSlaByPriorityChart({
                   width={barW}
                   height={breachedH}
                   rx={3}
-                  fill="#f43f5e"
+                  fill="#F2495C"
                   filter={isHover ? `url(#${uid}-glow)` : undefined}
                   initial={{ scaleY: 0 }}
                   animate={{ scaleY: 1 }}
@@ -750,15 +750,15 @@ export function TicketSlaByPriorityChart({
       <div className="pt-2 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500" />
+            <span className="w-2.5 h-2.5 rounded-xs bg-[#73BF69]" />
             No Prazo
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-amber-500" />
+            <span className="w-2.5 h-2.5 rounded-xs bg-[#FF9830]" />
             Perto de Vencer
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-rose-500" />
+            <span className="w-2.5 h-2.5 rounded-xs bg-[#F2495C]" />
             SLA Estourado
           </span>
         </div>

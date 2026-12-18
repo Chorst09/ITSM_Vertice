@@ -24,29 +24,29 @@ export const SLA_TONE_META: Record<
 > = {
   green: {
     label: 'No prazo',
-    fill: 'bg-gradient-to-r from-green-500 to-green-400',
-    bulb: 'bg-green-500',
+    fill: 'bg-gradient-to-r from-[#73BF69] to-[#96D98D]',
+    bulb: 'bg-[#73BF69]',
     text: 'text-green-700 dark:text-green-300',
-    chip: 'bg-green-50 text-green-700 ring-green-200 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/30',
-    border: 'border-l-green-500',
+    chip: 'bg-green-50 text-green-700 ring-green-200 dark:bg-[#73BF69]/10 dark:text-green-300 dark:ring-green-500/30',
+    border: 'border-l-[#73BF69]',
     Icon: Clock,
   },
   orange: {
     label: 'Perto de vencer',
-    fill: 'bg-gradient-to-r from-green-500 via-amber-400 to-orange-500',
-    bulb: 'bg-orange-500',
+    fill: 'bg-gradient-to-r from-[#73BF69] via-[#FADE2A] to-[#FF9830]',
+    bulb: 'bg-[#FF9830]',
     text: 'text-orange-700 dark:text-orange-300',
-    chip: 'bg-orange-50 text-orange-700 ring-orange-200 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-500/30',
-    border: 'border-l-orange-500',
+    chip: 'bg-orange-50 text-orange-700 ring-orange-200 dark:bg-[#FF9830]/10 dark:text-orange-300 dark:ring-orange-500/30',
+    border: 'border-l-[#FF9830]',
     Icon: AlertTriangle,
   },
   red: {
     label: 'Vencido',
-    fill: 'bg-gradient-to-r from-orange-500 via-red-500 to-red-600',
-    bulb: 'bg-red-600',
+    fill: 'bg-gradient-to-r from-[#FF9830] via-[#F2495C] to-[#C4162A]',
+    bulb: 'bg-[#F2495C]',
     text: 'text-red-700 dark:text-red-300',
-    chip: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30',
-    border: 'border-l-red-600',
+    chip: 'bg-red-50 text-red-700 ring-red-200 dark:bg-[#F2495C]/10 dark:text-red-300 dark:ring-red-500/30',
+    border: 'border-l-[#F2495C]',
     Icon: AlertTriangle,
   },
   paused: {
@@ -60,11 +60,11 @@ export const SLA_TONE_META: Record<
   },
   done: {
     label: 'Cumprido',
-    fill: 'bg-green-500/70',
-    bulb: 'bg-green-500',
+    fill: 'bg-[#73BF69]/70',
+    bulb: 'bg-[#73BF69]',
     text: 'text-green-700 dark:text-green-300',
-    chip: 'bg-green-50 text-green-700 ring-green-200 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/30',
-    border: 'border-l-green-500',
+    chip: 'bg-green-50 text-green-700 ring-green-200 dark:bg-[#73BF69]/10 dark:text-green-300 dark:ring-green-500/30',
+    border: 'border-l-[#73BF69]',
     Icon: CheckCircle2,
   },
 };
@@ -165,8 +165,8 @@ export function SlaThermometerBar({
         className={`relative -ml-1.5 flex-1 overflow-hidden rounded-r-full ${trackH} bg-slate-100 dark:bg-slate-800`}
       >
         {/* zonas do termômetro */}
-        <div className="absolute inset-y-0 left-0 w-[75%] bg-green-500/10" />
-        <div className="absolute inset-y-0 left-[75%] right-0 bg-orange-500/15" />
+        <div className="absolute inset-y-0 left-0 w-[75%] bg-[#73BF69]/10" />
+        <div className="absolute inset-y-0 left-[75%] right-0 bg-[#FF9830]/15" />
         <div
           className={`absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-700 ${meta.fill}`}
           style={{ width: `${pct}%` }}
@@ -194,7 +194,7 @@ export function SlaToneChip({ tone, className = '' }: { tone: SlaTone; className
 
 function remainingLabel(sla: SlaStatusInfo, tone: SlaTone): string {
   if (sla.remainingText.startsWith('+')) return sla.remainingText.replace(' atraso', ''); // concluído em atraso
-  if (tone === 'red') return `${sla.remainingText.replace(/^-/, '')} vencido`;
+  if (tone === 'red') return `há ${sla.remainingText.replace(/^-/, '')}`;
   return sla.remainingText.replace(' (Pausado)', '');
 }
 
@@ -257,7 +257,7 @@ export function SlaThermometerCompact({ ticket, nowMs }: { ticket: Ticket; nowMs
       <SlaThermometerBar sla={resolution} size="sm" />
       <div className={`flex items-center gap-1 text-[11px] font-mono font-semibold tabular-nums ${meta.text}`}>
         <meta.Icon className="h-3 w-3" />
-        {remainingLabel(resolution, tone).replace(' vencido', '')}
+        {remainingLabel(resolution, tone).replace('há ', '')}
       </div>
     </div>
   );
