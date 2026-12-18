@@ -56,6 +56,8 @@ import {
   evaluateAssetHealth,
 } from '../utils/monitoring';
 import { PriorityText, SlaInlineIndicator, StatusText } from './StatusIndicator';
+import { showSlaBriefing } from './SlaBriefingAlert';
+import { SlaThermometerBar } from './SlaThermometer';
 import { UserAvatar } from './UserAvatar';
 
 interface TicketDetailPanelProps {
@@ -340,6 +342,12 @@ export function TicketDetailPanel({
         )
       : 0);
 
+  const handleToggleTimer = () => {
+    const isStarting = !ticket.activeTimerStartedAt;
+    toggleTicketTimer(ticket.id);
+    if (isStarting) showSlaBriefing(ticket.id, 'started');
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -411,7 +419,7 @@ export function TicketDetailPanel({
                 {/* Cronômetro de Atendimento */}
                 <button
                   type="button"
-                  onClick={() => toggleTicketTimer(ticket.id)}
+                  onClick={handleToggleTimer}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold font-mono tabular-nums transition-colors whitespace-nowrap ${
                     ticket.activeTimerStartedAt
                       ? 'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
@@ -428,7 +436,7 @@ export function TicketDetailPanel({
                 {ticket.assigneeId !== activeUser.id && (
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       updateTicket(
                         ticket.id,
                         {
@@ -437,8 +445,9 @@ export function TicketDetailPanel({
                             ticket.status === 'new' ? 'in_progress' : ticket.status,
                         },
                         'Chamado assumido pelo analista'
-                      )
-                    }
+                      );
+                      showSlaBriefing(ticket.id, 'assumed');
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"
                   >
                     <UserCheck className="w-3.5 h-3.5" />
@@ -1038,7 +1047,7 @@ export function TicketDetailPanel({
                 </div>
                 <button
                   type="button"
-                  onClick={() => toggleTicketTimer(ticket.id)}
+                  onClick={handleToggleTimer}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
                     ticket.activeTimerStartedAt
                       ? 'bg-amber-500 text-white hover:bg-amber-600'
@@ -1079,18 +1088,7 @@ export function TicketDetailPanel({
                     <span>1ª Resposta</span>
                     <SlaInlineIndicator sla={slaResponse} />
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full ${
-                        slaResponse.state === 'breached'
-                          ? 'bg-red-600'
-                          : slaResponse.state === 'at_risk'
-                            ? 'bg-amber-500'
-                            : 'bg-emerald-600'
-                      }`}
-                      style={{ width: `${slaResponse.percentElapsed}%` }}
-                    />
-                  </div>
+                  <SlaThermometerBar sla={slaResponse} />
                 </div>
 
                 <div>
@@ -1098,18 +1096,7 @@ export function TicketDetailPanel({
                     <span>Resolução Final</span>
                     <SlaInlineIndicator sla={slaResolution} />
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full ${
-                        slaResolution.state === 'breached'
-                          ? 'bg-red-600'
-                          : slaResolution.state === 'at_risk'
-                            ? 'bg-amber-500'
-                            : 'bg-blue-600'
-                      }`}
-                    style={{ width: `${slaResolution.percentElapsed}%` }}
-                    />
-                  </div>
+                  <SlaThermometerBar sla={slaResolution} />
                 </div>
 
                 {slaResolution.pausedMinutes > 0 && (

@@ -39,7 +39,9 @@ import {
   TicketSlaUrgencyTimelineChart,
   type TicketSlaBucket,
 } from './charts/TicketSlaCharts';
-import { PriorityText, SlaInlineIndicator, StatusText } from './StatusIndicator';
+import { PriorityText, StatusText } from './StatusIndicator';
+import { SlaThermometerCard, SlaThermometerCompact } from './SlaThermometer';
+import { showSlaBriefing } from './SlaBriefingAlert';
 import { UserAvatar } from './UserAvatar';
 
 interface TicketsModuleProps {
@@ -298,6 +300,9 @@ export function TicketsModule({
       return;
     }
     updateTicket(ticket.id, { status: targetStage }, auditDetail);
+    if (targetStage === 'in_progress' && !isRequester) {
+      showSlaBriefing(ticket.id, 'moved');
+    }
   };
 
   const handleDropToStage = (targetStage: TicketStatus) => {
@@ -379,17 +384,6 @@ export function TicketsModule({
     const requester = state.users.find((u) => u.id === ticket.requesterId);
     const assignee = state.users.find((u) => u.id === ticket.assigneeId);
     const client = state.clients.find((c) => c.id === ticket.clientId);
-    const sla = evaluateTicketSla(
-      ticket.createdAt,
-      ticket.slaResolutionDueAt,
-      ticket.resolvedAt,
-      nowMs,
-      {
-        slaPausedAt: ticket.slaPausedAt,
-        slaPausedSeconds: ticket.slaPausedSeconds,
-        isPaused: ticket.status === 'waiting_user',
-      }
-    );
     const doneTasks = ticket.tasks.filter((tsk) => tsk.done).length;
     const pendingTasks = ticket.tasks.length - doneTasks;
     const trackedSecs = getTicketTrackedSeconds(ticket);
@@ -442,6 +436,9 @@ export function TicketsModule({
           {client ? `${client.name} · ` : ''}
           {TICKET_TYPE_LABELS[ticket.type]} · {ticket.category}
         </div>
+
+        {/* Termômetro de SLA: verde no prazo, laranja perto de vencer, vermelho vencido */}
+        <SlaThermometerCard ticket={ticket} nowMs={nowMs} />
 
         {/* Contadores estilo Bitrix24 + Pipefy Checklist Gate */}
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
@@ -521,9 +518,6 @@ export function TicketsModule({
           )}
         </div>
 
-        <div className="pt-0.5">
-          <SlaInlineIndicator sla={sla} />
-        </div>
       </div>
     );
   };
@@ -1250,7 +1244,7 @@ export function TicketsModule({
                   <th className="py-3 px-4">Prioridade</th>
                   <th className="py-3 px-4">Estágio</th>
                   <th className="py-3 px-4">Tempo</th>
-                  <th className="py-3 px-4 text-right">SLA Resolução</th>
+                  <th className="py-3 pl-2 pr-4 text-right">SLA</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
@@ -1260,17 +1254,6 @@ export function TicketsModule({
                   );
                   const client = state.clients.find(
                     (c) => c.id === ticket.clientId
-                  );
-                  const sla = evaluateTicketSla(
-                    ticket.createdAt,
-                    ticket.slaResolutionDueAt,
-                    ticket.resolvedAt,
-                    nowMs,
-                    {
-                      slaPausedAt: ticket.slaPausedAt,
-                      slaPausedSeconds: ticket.slaPausedSeconds,
-                      isPaused: ticket.status === 'waiting_user',
-                    }
                   );
                   const tracked = getTicketTrackedSeconds(ticket);
                   const isSelected = selectedTicketIds.includes(ticket.id);
@@ -1306,10 +1289,10 @@ export function TicketsModule({
                         )}
                       </td>
                       <td className="py-3 px-4 max-w-md">
-                        <div className="font-medium text-slate-900 dark:text-slate-100 truncate">
+                        <div className="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[280px]">
                           {ticket.title}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[280px]">
                           {client ? `${client.name} · ` : ''}
                           {TICKET_TYPE_LABELS[ticket.type]} · {ticket.category} ·{' '}
                           {formatShortDateBr(ticket.createdAt)}
@@ -1332,8 +1315,10 @@ export function TicketsModule({
                       <td className="py-3 px-4 font-mono tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {formatSecondsClock(tracked)}
                       </td>
-                      <td className="py-3 px-4 text-right">
-                        <SlaInlineIndicator sla={sla} />
+                      <td className="py-3 pl-2 pr-4">
+                        <div className="ml-auto w-28">
+                          <SlaThermometerCompact ticket={ticket} nowMs={nowMs} />
+                        </div>
                       </td>
                     </tr>
                   );

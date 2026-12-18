@@ -22,6 +22,7 @@ import {
   ShoppingBag,
   SlidersHorizontal,
   Sparkles,
+  Thermometer,
 } from 'lucide-react';
 import { useItsm } from '../context/ItsmContext';
 import type { AppModule, PriorityLevel, TicketType } from '../types/itsm';
@@ -68,6 +69,7 @@ import {
   type DashboardPeriod,
 } from '../utils/dashboardMetrics';
 import { computeKpiDelta, KpiStatTile } from './charts/KpiStatTile';
+import { SlaPriorityDashboard } from './charts/SlaPriorityDashboard';
 import {
   AlertTriangle as AlertTriangleIcon,
   Coins as CoinsIcon,
@@ -86,6 +88,7 @@ interface DashboardModuleProps {
 }
 
 type DashboardPerspective =
+  | 'sla_priority'
   | 'overview'
   | 'sla_trend'
   | 'tiers'
@@ -107,7 +110,7 @@ export function DashboardModule({
 }: DashboardModuleProps) {
   const { state, activeUser, nowMs, setActiveClientFilter } = useItsm();
   const [perspective, setPerspective] =
-    useState<DashboardPerspective>('overview');
+    useState<DashboardPerspective>('sla_priority');
   const [period, setPeriod] = useState<PeriodRange>('30d');
   const [typeFilter, setTypeFilter] = useState<TicketType | 'all'>('all');
   const [priorityFilter, setPriorityFilter] = useState<PriorityLevel | 'all'>(
@@ -959,7 +962,7 @@ export function DashboardModule({
               label: 'com SLA em risco ou estourado',
               tone: 'warning',
               active: false,
-              onClick: () => setPerspective('sla_trend'),
+              onClick: () => setPerspective('sla_priority'),
             },
             {
               key: 'cab',
@@ -1028,6 +1031,7 @@ export function DashboardModule({
         >
           {(
             [
+              { id: 'sla_priority', label: 'SLA & Prioridade', icon: Thermometer },
               { id: 'overview', label: 'Visão Geral', icon: BarChart3 },
               { id: 'sla_trend', label: 'SLA & Tendências', icon: Activity },
               { id: 'tiers', label: 'N1 · N2 · N3 & Radar', icon: Radar },
@@ -1166,6 +1170,15 @@ export function DashboardModule({
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="space-y-6"
         >
+          {perspective === 'sla_priority' && (
+            <SlaPriorityDashboard
+              tickets={scopedTickets}
+              users={state.users}
+              nowMs={nowMs}
+              onSelectTicket={onSelectTicket}
+            />
+          )}
+
           {perspective === 'overview' && (
             <>
               {/* Linha Principal: Evolução Luminosa (7 col) + Mapa Regional Brasil (5 col) */}
