@@ -37,7 +37,7 @@ export function getHardwareVisualMeta(type: AssetType): HardwareVisualMeta {
         src: hwServerImg,
         alt: 'Servidor corporativo 2U em rack de datacenter',
         label: 'Servidor 2U',
-        accentHex: '#7FA22B',
+        accentHex: '#3B82F6',
       };
     case 'switch':
     case 'network':
@@ -96,7 +96,7 @@ export function getHardwareVisualMeta(type: AssetType): HardwareVisualMeta {
         src: null,
         alt: 'Aplicação ou serviço de negócio',
         label: 'Aplicação',
-        accentHex: '#A0C243',
+        accentHex: '#60A5FA',
       };
     case 'printer':
       return {
@@ -117,7 +117,7 @@ export function getHardwareVisualMeta(type: AssetType): HardwareVisualMeta {
         src: hwServerImg,
         alt: 'Ativo de infraestrutura CMDB',
         label: 'Infraestrutura',
-        accentHex: '#7FA22B',
+        accentHex: '#3B82F6',
       };
   }
 }
@@ -183,8 +183,8 @@ export function HardwareVisualThumbnail({
     impactState === 'impacted' || impactState === 'incident'
       ? 'border-rose-500/70'
       : impactState === 'selected'
-        ? 'border-[#7FA22B]'
-        : 'border-slate-300/80 dark:border-[#394A26]';
+        ? 'border-[#3B82F6]'
+        : 'border-slate-300/80 dark:border-[#2F4370]';
 
   if (!meta.src || imgFailed) {
     return (
@@ -224,7 +224,7 @@ export function HardwareVisualThumbnail({
 
 export function RackCabinetThumbnail({
   rackCode,
-  accentHex = '#7FA22B',
+  accentHex = '#3B82F6',
   isHighlighted = false,
   className = '',
 }: {
@@ -239,8 +239,8 @@ export function RackCabinetThumbnail({
     <div
       className={`w-10 h-14 relative shrink-0 overflow-hidden rounded-lg border transition-colors bg-[#080E11] ${
         isHighlighted
-          ? 'border-[#7FA22B] ring-1 ring-[#7FA22B]/50'
-          : 'border-slate-300/80 dark:border-[#394A26]'
+          ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/50'
+          : 'border-slate-300/80 dark:border-[#2F4370]'
       } ${className}`}
       title={`Gabinete ${rackCode}`}
     >

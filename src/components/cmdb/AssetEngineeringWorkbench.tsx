@@ -385,11 +385,11 @@ export function AssetEngineeringWorkbench({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-6xl rounded-2xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+      <div className="w-full max-w-6xl rounded-2xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
         {/* Cabeçalho do Ativo / Hardware */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-[#2B3820] bg-slate-50/90 dark:bg-[#10160A]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-[#22325A] bg-slate-50/90 dark:bg-[#0A1222]">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-emerald-700 dark:text-[#A0C243]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-emerald-700 dark:text-[#60A5FA]">
               <Server className="w-4 h-4 shrink-0" />
               <span className="font-bold">{asset.tag}</span>
               <span>·</span>
@@ -454,7 +454,7 @@ export function AssetEngineeringWorkbench({
         </div>
 
         {/* Navegação de Engenharia */}
-        <div className="flex flex-wrap items-center gap-1.5 px-6 py-2.5 border-b border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E]">
+        <div className="flex flex-wrap items-center gap-1.5 px-6 py-2.5 border-b border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830]">
           {(
             [
               {

@@ -220,9 +220,9 @@ export function TrendAreaChart({
             <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
           </linearGradient>
           <linearGradient id={`${uid}-area-res`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#A0C243" stopOpacity="0.30" />
+            <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.30" />
             <stop offset="65%" stopColor="#06b6d4" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#7FA22B" stopOpacity="0.0" />
+            <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.0" />
           </linearGradient>
           <linearGradient id={`${uid}-stroke-open`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#0ea5e9" />
@@ -230,7 +230,7 @@ export function TrendAreaChart({
             <stop offset="100%" stopColor="#818cf8" />
           </linearGradient>
           <linearGradient id={`${uid}-stroke-res`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#7FA22B" />
+            <stop offset="0%" stopColor="#3B82F6" />
             <stop offset="100%" stopColor="#22d3ee" />
           </linearGradient>
           <linearGradient id={`${uid}-bar-open`} x1="0" y1="0" x2="0" y2="1">
@@ -239,8 +239,8 @@ export function TrendAreaChart({
             <stop offset="100%" stopColor="#312e81" />
           </linearGradient>
           <linearGradient id={`${uid}-bar-res`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#A0C243" />
-            <stop offset="100%" stopColor="#3D5019" />
+            <stop offset="0%" stopColor="#60A5FA" />
+            <stop offset="100%" stopColor="#1E3A8A" />
           </linearGradient>
           <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.9" />
@@ -456,7 +456,7 @@ export function TrendAreaChart({
               cy={pt.yOpened}
               r={hoverIdx === idx ? 5 : 2.6}
               fill="#22d3ee"
-              className="stroke-white dark:stroke-[#141C0E]"
+              className="stroke-white dark:stroke-[#0E1830]"
               strokeWidth="1.5"
             />
           ))}
@@ -489,9 +489,9 @@ export function TrendAreaChart({
                 cx={hovered.x}
                 cy={hovered.yResolved}
                 r="5"
-                fill="#7FA22B"
+                fill="#3B82F6"
                 filter={`url(#${uid}-glow)`}
-                className="stroke-white dark:stroke-[#141C0E]"
+                className="stroke-white dark:stroke-[#0E1830]"
                 strokeWidth="2"
               />
             )}
@@ -538,7 +538,7 @@ export function TrendAreaChart({
 
       {hovered && (
         <div
-          className="pointer-events-none absolute top-2 z-10 rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white/95 px-3.5 py-2.5 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:bg-[#141C0E]/95 dark:text-white"
+          className="pointer-events-none absolute top-2 z-10 rounded-xl border border-slate-200 dark:border-[#22325A] bg-white/95 px-3.5 py-2.5 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:bg-[#0E1830]/95 dark:text-white"
           style={{
             left: `${Math.min(Math.max((hovered.x / width) * 100, 10), 72)}%`,
           }}
@@ -570,7 +570,7 @@ export function TrendAreaChart({
       )}
 
       {/* Rodapé interativo de séries e vazão */}
-      <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#2B3820] flex flex-wrap items-center justify-between gap-3 text-[11px]">
+      <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-3 text-[11px]">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -691,7 +691,7 @@ export function InteractiveDonutChart({
             fill="none"
             stroke="currentColor"
             strokeWidth="18"
-            className="text-slate-100 dark:text-[#1B2513]"
+            className="text-slate-100 dark:text-[#15213D]"
           />
           {computed.map((seg, i) => {
             if (seg.value === 0) return null;
@@ -745,8 +745,8 @@ export function InteractiveDonutChart({
               onClick={() => onSelectSegment?.(seg.id)}
               className={`w-full flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${
                 isHighlighted
-                  ? 'bg-slate-100 dark:bg-[#1B2513] ring-1 ring-inset ring-emerald-500/40'
-                  : 'hover:bg-slate-50 dark:hover:bg-[#1B2513]/70'
+                  ? 'bg-slate-100 dark:bg-[#15213D] ring-1 ring-inset ring-emerald-500/40'
+                  : 'hover:bg-slate-50 dark:hover:bg-[#15213D]/70'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -831,7 +831,7 @@ export function SlaGaugeChart({
             stroke="currentColor"
             strokeWidth="14"
             strokeLinecap="round"
-            className="text-slate-100 dark:text-[#1B2513]"
+            className="text-slate-100 dark:text-[#15213D]"
           />
           <motion.path
             d="M 18 82 A 62 62 0 0 1 142 82"
@@ -969,7 +969,7 @@ export function StatusStageColumnsChart({
               y2={y}
               stroke="currentColor"
               strokeDasharray="3 4"
-              className="text-slate-200 dark:text-[#2B3820]"
+              className="text-slate-200 dark:text-[#22325A]"
               strokeWidth="1"
             />
           );
@@ -1011,7 +1011,7 @@ export function StatusStageColumnsChart({
                 width={barW}
                 height={plotH}
                 rx={7}
-                className="fill-slate-100/80 dark:fill-[#1B2513]/80"
+                className="fill-slate-100/80 dark:fill-[#15213D]/80"
               />
 
               {/* Coluna gradiente luminosa */}
@@ -1088,7 +1088,7 @@ export function StatusStageColumnsChart({
       </svg>
 
       {activeItem && (
-        <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-[#2B3820] pt-2.5 text-[11px]">
+        <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-[#22325A] pt-2.5 text-[11px]">
           <span className="text-slate-600 dark:text-slate-300 font-medium truncate">
             {activeItem.label}
           </span>
@@ -1140,8 +1140,8 @@ export function SlaHealthBreakdownChart({
             onClick={() => onSelectState?.(it.id)}
             className={`w-full text-left space-y-1.5 rounded-lg px-2 py-1.5 transition-colors ${
               isHover
-                ? 'bg-slate-50 dark:bg-[#1B2513]'
-                : 'hover:bg-slate-50/70 dark:hover:bg-[#1B2513]/60'
+                ? 'bg-slate-50 dark:bg-[#15213D]'
+                : 'hover:bg-slate-50/70 dark:hover:bg-[#15213D]/60'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs">
@@ -1161,7 +1161,7 @@ export function SlaHealthBreakdownChart({
               </span>
             </div>
 
-            <div className="h-2.5 w-full rounded-md bg-slate-100 dark:bg-[#1B2513] overflow-hidden border border-slate-200/70 dark:border-[#2B3820]">
+            <div className="h-2.5 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden border border-slate-200/70 dark:border-[#22325A]">
               <motion.div
                 className="h-full rounded-md"
                 initial={{ scaleX: 0 }}
@@ -1221,8 +1221,8 @@ export function PrioritySlaMatrixChart({
             onClick={() => onSelectPriority?.(row.priority)}
             className={`w-full text-left rounded-lg px-2.5 py-2 transition-colors border ${
               isSelected
-                ? 'border-emerald-500/60 bg-emerald-50/70 dark:bg-[#1B2513]'
-                : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#1B2513]/70'
+                ? 'border-emerald-500/60 bg-emerald-50/70 dark:bg-[#15213D]'
+                : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#15213D]/70'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
@@ -1249,7 +1249,7 @@ export function PrioritySlaMatrixChart({
               </div>
             </div>
 
-            <div className="relative h-2 w-full rounded-md bg-slate-100 dark:bg-[#1B2513] overflow-hidden">
+            <div className="relative h-2 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden">
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -1303,7 +1303,7 @@ export function VolumeHeatmapChart({ cells }: { cells: HeatmapCell[] }) {
   const getCellStyle = (count: number) => {
     const ratio = count / maxVal;
     if (ratio >= 0.8) {
-      return 'bg-gradient-to-br from-[#A0C243] to-[#62821F] text-white';
+      return 'bg-gradient-to-br from-[#60A5FA] to-[#2563EB] text-white';
     }
     if (ratio >= 0.6) {
       return 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white';
@@ -1312,9 +1312,9 @@ export function VolumeHeatmapChart({ cells }: { cells: HeatmapCell[] }) {
       return 'bg-gradient-to-br from-cyan-400/80 to-emerald-500 text-white dark:from-emerald-800 dark:to-teal-800';
     }
     if (ratio >= 0.2) {
-      return 'bg-emerald-100 text-slate-800 dark:bg-[#243019] dark:text-emerald-200';
+      return 'bg-emerald-100 text-slate-800 dark:bg-[#1D2B4D] dark:text-emerald-200';
     }
-    return 'bg-slate-100 text-slate-500 dark:bg-[#1B2513] dark:text-slate-400';
+    return 'bg-slate-100 text-slate-500 dark:bg-[#15213D] dark:text-slate-400';
   };
 
   return (
@@ -1367,10 +1367,10 @@ export function VolumeHeatmapChart({ cells }: { cells: HeatmapCell[] }) {
         </span>
         <div className="flex items-center gap-1">
           <span>Menor</span>
-          <span className="w-3 h-3 rounded-xs bg-slate-100 dark:bg-[#1B2513]" />
-          <span className="w-3 h-3 rounded-xs bg-emerald-200 dark:bg-[#243019]" />
+          <span className="w-3 h-3 rounded-xs bg-slate-100 dark:bg-[#15213D]" />
+          <span className="w-3 h-3 rounded-xs bg-emerald-200 dark:bg-[#1D2B4D]" />
           <span className="w-3 h-3 rounded-xs bg-gradient-to-br from-emerald-500 to-teal-600" />
-          <span className="w-3 h-3 rounded-xs bg-gradient-to-br from-[#A0C243] to-[#62821F]" />
+          <span className="w-3 h-3 rounded-xs bg-gradient-to-br from-[#60A5FA] to-[#2563EB]" />
           <span>Pico</span>
         </div>
       </div>
@@ -1393,7 +1393,7 @@ export function CmdbCostBreakdown({
 
   return (
     <div className="space-y-4">
-      <div className="h-3.5 w-full rounded-md overflow-hidden flex bg-slate-100 dark:bg-[#1B2513]">
+      <div className="h-3.5 w-full rounded-md overflow-hidden flex bg-slate-100 dark:bg-[#15213D]">
         {items.map((item, i) => {
           const pct = (item.cost / total) * 100;
           if (pct <= 0) return null;
@@ -1422,7 +1422,7 @@ export function CmdbCostBreakdown({
           return (
             <div
               key={item.label}
-              className="flex items-center justify-between gap-2 rounded-lg bg-slate-50/80 dark:bg-[#10160A] border border-slate-200/70 dark:border-[#2B3820] px-3 py-2"
+              className="flex items-center justify-between gap-2 rounded-lg bg-slate-50/80 dark:bg-[#0A1222] border border-slate-200/70 dark:border-[#22325A] px-3 py-2"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span
@@ -1503,7 +1503,7 @@ export function TierRadarChart({ axes }: { axes: RadarAxisPoint[] }) {
           <defs>
             <linearGradient id={`${uid}-sla`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#7FA22B" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.22" />
             </linearGradient>
             <linearGradient id={`${uid}-load`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#818cf8" stopOpacity="0.40" />
@@ -1532,7 +1532,7 @@ export function TierRadarChart({ axes }: { axes: RadarAxisPoint[] }) {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1"
-                className="text-slate-200 dark:text-[#2B3820]"
+                className="text-slate-200 dark:text-[#22325A]"
               />
             );
           })}
@@ -1552,7 +1552,7 @@ export function TierRadarChart({ axes }: { axes: RadarAxisPoint[] }) {
                   className={
                     isActive
                       ? 'text-cyan-400'
-                      : 'text-slate-200 dark:text-[#2B3820]'
+                      : 'text-slate-200 dark:text-[#22325A]'
                   }
                 />
                 <text
@@ -1614,7 +1614,7 @@ export function TierRadarChart({ axes }: { axes: RadarAxisPoint[] }) {
                   cy={pSla.y}
                   r={hoveredIdx === idx ? 4.8 : 3.2}
                   fill="#22d3ee"
-                  className="stroke-white dark:stroke-[#141C0E]"
+                  className="stroke-white dark:stroke-[#0E1830]"
                   strokeWidth="1.5"
                 />
                 <circle
@@ -1622,7 +1622,7 @@ export function TierRadarChart({ axes }: { axes: RadarAxisPoint[] }) {
                   cy={pLoad.y}
                   r={hoveredIdx === idx ? 4.8 : 3.2}
                   fill="#a855f7"
-                  className="stroke-white dark:stroke-[#141C0E]"
+                  className="stroke-white dark:stroke-[#0E1830]"
                   strokeWidth="1.5"
                 />
               </g>
@@ -1650,8 +1650,8 @@ export function TierRadarChart({ axes }: { axes: RadarAxisPoint[] }) {
                 onMouseLeave={() => setHoveredIdx(null)}
                 className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors cursor-pointer ${
                   hoveredIdx === idx
-                    ? 'bg-slate-100 dark:bg-[#1B2513]'
-                    : 'hover:bg-slate-50 dark:hover:bg-[#1B2513]/70'
+                    ? 'bg-slate-100 dark:bg-[#15213D]'
+                    : 'hover:bg-slate-50 dark:hover:bg-[#15213D]/70'
                 }`}
               >
                 <span className="font-medium text-slate-800 dark:text-slate-200">
@@ -1741,8 +1741,8 @@ export function TierStackedBarChart({
               onClick={() => onSelectGroup?.(row.groupId)}
               className={`w-full text-left rounded-lg p-2.5 transition-colors border ${
                 isSelected
-                  ? 'border-emerald-500/60 bg-emerald-50/70 dark:bg-[#1B2513]'
-                  : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#1B2513]/70'
+                  ? 'border-emerald-500/60 bg-emerald-50/70 dark:bg-[#15213D]'
+                  : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#15213D]/70'
               }`}
             >
               <div className="flex items-center justify-between text-xs mb-1.5">
@@ -1759,7 +1759,7 @@ export function TierStackedBarChart({
                 </span>
               </div>
 
-              <div className="h-5 w-full rounded-md bg-slate-100 dark:bg-[#1B2513] overflow-hidden flex gap-0.5 p-0.5">
+              <div className="h-5 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden flex gap-0.5 p-0.5">
                 {row.openCount > 0 && (
                   <motion.div
                     initial={{ scaleX: 0 }}
@@ -1853,8 +1853,8 @@ export function ClientSlaComparisonChart({
             onClick={() => onSelectClient(isActive ? 'all' : item.clientId)}
             className={`w-full text-left rounded-lg p-2.5 transition-colors border ${
               isActive
-                ? 'border-emerald-500/60 bg-emerald-50/70 dark:bg-[#1B2513]'
-                : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#1B2513]/70'
+                ? 'border-emerald-500/60 bg-emerald-50/70 dark:bg-[#15213D]'
+                : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#15213D]/70'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
@@ -1876,7 +1876,7 @@ export function ClientSlaComparisonChart({
               </div>
             </div>
 
-            <div className="relative h-3 w-full rounded-md bg-slate-100 dark:bg-[#1B2513] overflow-hidden">
+            <div className="relative h-3 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden">
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -2071,8 +2071,8 @@ export function BrazilOperationsMapChart({
               onClick={() => hub.clientId && onSelectClient?.(hub.clientId)}
               className={`w-full text-left flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors border ${
                 isFocused
-                  ? 'border-emerald-500/60 bg-emerald-50 dark:bg-[#1B2513]'
-                  : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#1B2513]/70'
+                  ? 'border-emerald-500/60 bg-emerald-50 dark:bg-[#15213D]'
+                  : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#15213D]/70'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -2104,7 +2104,7 @@ export function BrazilOperationsMapChart({
         })}
 
         {activeHub && (
-          <div className="pt-1.5 border-t border-slate-100 dark:border-[#2B3820] flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+          <div className="pt-1.5 border-t border-slate-100 dark:border-[#22325A] flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
             <span className="truncate">Polo: {activeHub.clientName}</span>
             <span className="font-mono text-cyan-600 dark:text-cyan-400 shrink-0">
               Clique para filtrar

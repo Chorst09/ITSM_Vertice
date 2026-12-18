@@ -92,7 +92,7 @@ const RACK_ACCENT_OPTIONS = [
   { hex: '#22d3ee', label: 'Ciano' },
   { hex: '#38bdf8', label: 'Azul Oceano' },
   { hex: '#818cf8', label: 'Índigo' },
-  { hex: '#A0C243', label: 'Esmeralda' },
+  { hex: '#60A5FA', label: 'Esmeralda' },
   { hex: '#fbbf24', label: 'Âmbar' },
 ];
 
@@ -774,7 +774,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
               }
             />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-700 dark:text-[#A0C243]">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-700 dark:text-[#60A5FA]">
                 {renderAssetIcon(selectedAsset.type)}
                 <span className="truncate">
                   {selectedAsset.tag} · {ASSET_TYPE_LABELS[selectedAsset.type]}
@@ -799,7 +799,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
                 status: e.target.value as AssetStatus,
               })
             }
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-[#7FA22B] focus:outline-none dark:border-[#2B3820] dark:bg-[#10160A] dark:text-slate-100 shrink-0"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-[#3B82F6] focus:outline-none dark:border-[#22325A] dark:bg-[#0A1222] dark:text-slate-100 shrink-0"
           >
             {(Object.keys(ASSET_STATUS_LABELS) as AssetStatus[]).map((st) => (
               <option key={st} value={st}>
@@ -813,7 +813,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
         <button
           type="button"
           onClick={() => setWorkbenchAssetId(selectedAsset.id)}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#7FA22B] hover:bg-[#62821F] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors"
         >
           <SlidersHorizontal className="w-4 h-4" />
           Abrir Engenharia: SO, Apps, Rede & Políticas
@@ -1091,7 +1091,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
       {/* Barra de Navegação, Filtro de Cliente & Ações de Rack/Hardware */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#141C0E] border border-slate-200 dark:border-[#2B3820] shadow-xs">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#0E1830] border border-slate-200 dark:border-[#22325A] shadow-xs">
             {(
               [
                 { id: 'inventory', label: 'Inventário', icon: Table2 },
@@ -1111,7 +1111,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
                   onClick={() => setViewMode(tab.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
                     active
-                      ? 'bg-[#7FA22B] text-white shadow-xs'
+                      ? 'bg-[#3B82F6] text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
@@ -1122,8 +1122,8 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
             })}
           </div>
 
-          <div className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] px-2.5 py-1.5">
-            <Building2 className="w-3.5 h-3.5 text-[#A0C243] shrink-0" />
+          <div className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1.5">
+            <Building2 className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
             <select
               aria-label="Filtrar racks e hardware por cliente"
               value={clientScopeFilter}
@@ -1150,7 +1150,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
               simulateOutage
                 ? 'border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-200'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-200'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -1160,7 +1160,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
           <button
             type="button"
             onClick={handleOpenNewRackModal}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-200 dark:hover:bg-white/5 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-200 dark:hover:bg-white/5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
             Novo rack
@@ -1189,7 +1189,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
           <div className="xl:col-span-8">
             <Suspense
               fallback={
-                <div className="flex h-[480px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-xs text-slate-500 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-400">
+                <div className="flex h-[480px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-xs text-slate-500 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-400">
                   Carregando a sala 3D…
                 </div>
               }
@@ -2182,7 +2182,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white dark:border-[#2B3820] dark:bg-[#141C0E] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white dark:border-[#22325A] dark:bg-[#0E1830] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Novo Gabinete / Rack de Datacenter por Cliente
@@ -2329,7 +2329,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#7FA22B] hover:bg-[#62821F] px-4 py-2 text-xs font-semibold text-white transition-colors"
+                  className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition-colors"
                 >
                   Criar Rack na Sala 360°
                 </button>
@@ -2346,7 +2346,7 @@ export function CmdbModule({ globalSearch, onSelectTicket, focusAsset }: CmdbMod
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white dark:border-[#2B3820] dark:bg-[#141C0E] shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white dark:border-[#22325A] dark:bg-[#0E1830] shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {isRackMountableAssetType(assetType)

@@ -738,7 +738,7 @@ export function IntegrationsHubPanel({
   return (
     <div className="space-y-6">
       {/* Cabeçalho Estratégico do Hub de Integrações */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] p-5">
+      <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -761,7 +761,7 @@ export function IntegrationsHubPanel({
               type="button"
               onClick={refreshSecretStatus}
               disabled={checkingSecrets}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#152229] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#15213D] px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#152229] disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${checkingSecrets ? 'animate-spin' : ''}`} />
               Verificar Variáveis .env
@@ -785,8 +785,8 @@ export function IntegrationsHubPanel({
         </div>
 
         {/* KPI Strip */}
-        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#2B3820] grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="rounded-lg border border-slate-200/80 dark:border-[#2B3820] bg-slate-50/60 dark:bg-[#1B2513] px-3.5 py-2.5">
+        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#22325A] grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="rounded-lg border border-slate-200/80 dark:border-[#22325A] bg-slate-50/60 dark:bg-[#15213D] px-3.5 py-2.5">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               Conectores Ativos
             </div>
@@ -797,7 +797,7 @@ export function IntegrationsHubPanel({
               </span>
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200/80 dark:border-[#2B3820] bg-slate-50/60 dark:bg-[#1B2513] px-3.5 py-2.5">
+          <div className="rounded-lg border border-slate-200/80 dark:border-[#22325A] bg-slate-50/60 dark:bg-[#15213D] px-3.5 py-2.5">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               PABX &amp; Telefonia
             </div>
@@ -805,7 +805,7 @@ export function IntegrationsHubPanel({
               {stats.pabxCount}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200/80 dark:border-[#2B3820] bg-slate-50/60 dark:bg-[#1B2513] px-3.5 py-2.5">
+          <div className="rounded-lg border border-slate-200/80 dark:border-[#22325A] bg-slate-50/60 dark:bg-[#15213D] px-3.5 py-2.5">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               CRMs Comerciais
             </div>
@@ -813,7 +813,7 @@ export function IntegrationsHubPanel({
               {stats.crmCount}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200/80 dark:border-[#2B3820] bg-slate-50/60 dark:bg-[#1B2513] px-3.5 py-2.5">
+          <div className="rounded-lg border border-slate-200/80 dark:border-[#22325A] bg-slate-50/60 dark:bg-[#15213D] px-3.5 py-2.5">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               Eventos Processados
             </div>
@@ -825,7 +825,7 @@ export function IntegrationsHubPanel({
       </section>
 
       {/* Atalhos de Templates Prontos (1 Clique) */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] p-4 space-y-3">
+      <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Catálogo Rápido de Conectores Prontos
@@ -847,7 +847,7 @@ export function IntegrationsHubPanel({
                   )
                 )
               }
-              className="group text-left rounded-lg border border-slate-200 dark:border-[#2B3820] bg-slate-50/70 dark:bg-[#1B2513] hover:border-emerald-500/60 dark:hover:border-emerald-500/50 p-2.5 transition-colors"
+              className="group text-left rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] hover:border-emerald-500/60 dark:hover:border-emerald-500/50 p-2.5 transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -870,7 +870,7 @@ export function IntegrationsHubPanel({
 
       {/* Filtros & Busca */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-1">
           {(
             [
               { id: 'all', label: 'Todos Conectores', icon: SlidersHorizontal },
@@ -890,7 +890,7 @@ export function IntegrationsHubPanel({
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? 'bg-emerald-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1B2513]'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#15213D]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -905,7 +905,7 @@ export function IntegrationsHubPanel({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Buscar Net2Phone, GoTo, HubSpot, Salesforce..."
-          className="w-full sm:w-72 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+          className="w-full sm:w-72 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
         />
       </div>
 
@@ -933,7 +933,7 @@ export function IntegrationsHubPanel({
           return (
             <article
               key={item.id}
-              className="rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] p-4 flex flex-col justify-between gap-4"
+              className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-4 flex flex-col justify-between gap-4"
             >
               <div className="space-y-3">
                 {/* Top row: Brand monogram, Title, Status & Toggle */}
@@ -990,7 +990,7 @@ export function IntegrationsHubPanel({
                     className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition-colors ${
                       item.enabled
                         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                        : 'border-slate-200 dark:border-[#2B3820] bg-slate-100 dark:bg-[#1B2513] text-slate-500'
+                        : 'border-slate-200 dark:border-[#22325A] bg-slate-100 dark:bg-[#15213D] text-slate-500'
                     } disabled:opacity-60`}
                   >
                     <span
@@ -1003,7 +1003,7 @@ export function IntegrationsHubPanel({
                 </div>
 
                 {/* Endpoint + Auth Security Row */}
-                <div className="rounded-lg border border-slate-200/80 dark:border-[#2B3820] bg-slate-50/70 dark:bg-[#1B2513] p-3 space-y-2 text-[11px]">
+                <div className="rounded-lg border border-slate-200/80 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] p-3 space-y-2 text-[11px]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-mono truncate">
                       <Link2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -1028,7 +1028,7 @@ export function IntegrationsHubPanel({
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-[#2B3820]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-[#22325A]">
                     <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                       <KeyRound className="w-3.5 h-3.5 text-slate-400" />
                       {AUTH_MODE_LABELS[item.authMode]} ·{' '}
@@ -1087,7 +1087,7 @@ export function IntegrationsHubPanel({
               </div>
 
               {/* Footer Actions */}
-              <div className="pt-3 border-t border-slate-100 dark:border-[#2B3820] flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-3 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-2">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                   <span>{item.eventsProcessedCount} eventos</span>
                   <span> · </span>
@@ -1099,7 +1099,7 @@ export function IntegrationsHubPanel({
                     type="button"
                     disabled={isTesting}
                     onClick={() => handleRunTest(item)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 disabled:opacity-60"
                   >
                     {isTesting ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -1128,7 +1128,7 @@ export function IntegrationsHubPanel({
                     <button
                       type="button"
                       onClick={() => openEditModal(item)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#152229]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#152229]"
                     >
                       <Edit3 className="w-3 h-3" />
                       Configurar
@@ -1166,8 +1166,8 @@ export function IntegrationsHubPanel({
       </div>
 
       {/* Trilha de Eventos & Sincronizações Recentes */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 dark:border-[#2B3820] flex items-center justify-between gap-2">
+      <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-[#22325A] flex items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Log de Eventos PABX &amp; Sincronizações CRM
@@ -1184,7 +1184,7 @@ export function IntegrationsHubPanel({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-[#2B3820] bg-slate-50/70 dark:bg-[#1B2513] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <tr className="border-b border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 <th className="py-2.5 px-4">Data / Hora</th>
                 <th className="py-2.5 px-4">Provedor &amp; Evento</th>
                 <th className="py-2.5 px-4">Contato / Origem</th>
@@ -1193,11 +1193,11 @@ export function IntegrationsHubPanel({
                 <th className="py-2.5 px-4 text-right">Latência</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#2B3820]/80 text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#22325A]/80 text-xs">
               {logs.slice(0, 15).map((log) => (
                 <tr
                   key={log.id}
-                  className="hover:bg-slate-50 dark:hover:bg-[#1B2513]/70"
+                  className="hover:bg-slate-50 dark:hover:bg-[#15213D]/70"
                 >
                   <td className="py-2.5 px-4 font-mono text-[11px] tabular-nums text-slate-500 whitespace-nowrap">
                     {formatTimestampShort(log.timestamp)}
@@ -1259,8 +1259,8 @@ export function IntegrationsHubPanel({
       {/* Modal de Criação / Edição de Conector */}
       {draft && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] shadow-2xl">
-            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#2B3820] flex items-center justify-between">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] shadow-2xl">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#22325A] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   {draft.id ? 'Configurar Conector Externo' : 'Novo Conector de Integração'}
@@ -1309,7 +1309,7 @@ export function IntegrationsHubPanel({
                           : null
                       );
                     }}
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                   >
                     {PROVIDER_PRESETS.map((p) => (
                       <option key={p.provider} value={p.provider}>
@@ -1330,7 +1330,7 @@ export function IntegrationsHubPanel({
                     onChange={(e) =>
                       setDraft({ ...draft, name: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -1350,7 +1350,7 @@ export function IntegrationsHubPanel({
                         clientId: e.target.value === 'global' ? null : e.target.value,
                       })
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                   >
                     {isMaster && (
                       <option value="global">Global (Todas as Empresas)</option>
@@ -1375,7 +1375,7 @@ export function IntegrationsHubPanel({
                         syncDirection: e.target.value as ConnectorDraft['syncDirection'],
                       })
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                   >
                     <option value="inbound">Entrada (Webhook → ITSM)</option>
                     <option value="outbound">Saída (ITSM → API)</option>
@@ -1394,7 +1394,7 @@ export function IntegrationsHubPanel({
                       setDraft({ ...draft, accountOrTenantId: e.target.value })
                     }
                     placeholder="ex: n2p-acct-9042 / hub-portal-123"
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -1412,7 +1412,7 @@ export function IntegrationsHubPanel({
                     onChange={(e) =>
                       setDraft({ ...draft, baseApiUrl: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
                   />
                 </div>
 
@@ -1426,7 +1426,7 @@ export function IntegrationsHubPanel({
                     onChange={(e) =>
                       setDraft({ ...draft, webhookPath: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -1450,7 +1450,7 @@ export function IntegrationsHubPanel({
                           authMode: e.target.value as IntegrationAuthMode,
                         })
                       }
-                      className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                      className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                     >
                       {Object.entries(AUTH_MODE_LABELS).map(([k, lbl]) => (
                         <option key={k} value={k}>
@@ -1474,7 +1474,7 @@ export function IntegrationsHubPanel({
                         })
                       }
                       placeholder="EX: NET2PHONE_API_KEY"
-                      className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
+                      className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 font-mono text-slate-900 dark:text-slate-100"
                     />
                   </div>
                 </div>
@@ -1497,7 +1497,7 @@ export function IntegrationsHubPanel({
                         defaultTicketPriority: e.target.value as PriorityLevel,
                       })
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                   >
                     <option value="P1">P1 — Crítico</option>
                     <option value="P2">P2 — Alto</option>
@@ -1515,7 +1515,7 @@ export function IntegrationsHubPanel({
                     onChange={(e) =>
                       setDraft({ ...draft, defaultGroupId: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                   >
                     {state.groups.map((g) => (
                       <option key={g.id} value={g.id}>
@@ -1534,7 +1534,7 @@ export function IntegrationsHubPanel({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {draft.category === 'pabx' ? (
                     <>
-                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#2B3820] px-3 py-2 cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#22325A] px-3 py-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={Boolean(draft.features.screenPopCallerId)}
@@ -1550,7 +1550,7 @@ export function IntegrationsHubPanel({
                         />
                         <span>Screen-Pop automático via Caller ID</span>
                       </label>
-                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#2B3820] px-3 py-2 cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#22325A] px-3 py-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={Boolean(draft.features.autoTicketOnMissedCall)}
@@ -1566,7 +1566,7 @@ export function IntegrationsHubPanel({
                         />
                         <span>Abrir chamado em chamada perdida / voicemail</span>
                       </label>
-                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#2B3820] px-3 py-2 cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#22325A] px-3 py-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={Boolean(draft.features.callRecordingLink)}
@@ -1585,7 +1585,7 @@ export function IntegrationsHubPanel({
                     </>
                   ) : (
                     <>
-                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#2B3820] px-3 py-2 cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#22325A] px-3 py-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={Boolean(draft.features.syncCompanyAndContacts)}
@@ -1601,7 +1601,7 @@ export function IntegrationsHubPanel({
                         />
                         <span>Sincronizar Empresas e Contatos do CRM</span>
                       </label>
-                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#2B3820] px-3 py-2 cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#22325A] px-3 py-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={Boolean(draft.features.escalateDealToTicket)}
@@ -1617,7 +1617,7 @@ export function IntegrationsHubPanel({
                         />
                         <span>Converter Negócio Ganho em Chamado de Onboarding</span>
                       </label>
-                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#2B3820] px-3 py-2 cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#22325A] px-3 py-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={Boolean(draft.features.syncTicketStatusToCrm)}
@@ -1643,7 +1643,7 @@ export function IntegrationsHubPanel({
                 <span className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                   Mapeamento de Campos (Payload Externo → Modelo ITIL)
                 </span>
-                <div className="divide-y divide-slate-100 dark:divide-[#2B3820] rounded-lg border border-slate-200 dark:border-[#2B3820]">
+                <div className="divide-y divide-slate-100 dark:divide-[#22325A] rounded-lg border border-slate-200 dark:border-[#22325A]">
                   {draft.fieldMappings.map((m) => (
                     <div
                       key={m.id}
@@ -1681,14 +1681,14 @@ export function IntegrationsHubPanel({
                     value={newMapSource}
                     onChange={(e) => setNewMapSource(e.target.value)}
                     placeholder="Campo origem (ex: caller_number)"
-                    className="flex-1 min-w-36 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-2.5 py-1.5 font-mono text-[11px]"
+                    className="flex-1 min-w-36 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-2.5 py-1.5 font-mono text-[11px]"
                   />
                   <input
                     type="text"
                     value={newMapTarget}
                     onChange={(e) => setNewMapTarget(e.target.value)}
                     placeholder="Campo ITSM (ex: requester.phone)"
-                    className="flex-1 min-w-36 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-2.5 py-1.5 font-mono text-[11px]"
+                    className="flex-1 min-w-36 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-2.5 py-1.5 font-mono text-[11px]"
                   />
                   <button
                     type="button"
@@ -1708,7 +1708,7 @@ export function IntegrationsHubPanel({
                       setNewMapSource('');
                       setNewMapTarget('');
                     }}
-                    className="rounded-lg border border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] px-3 py-1.5 text-[11px] font-medium hover:border-emerald-500/50"
+                    className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#15213D] px-3 py-1.5 text-[11px] font-medium hover:border-emerald-500/50"
                   >
                     + Mapear Campo
                   </button>
@@ -1724,15 +1724,15 @@ export function IntegrationsHubPanel({
                   rows={2}
                   value={draft.notes}
                   onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-                  className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-slate-900 dark:text-slate-100"
+                  className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-slate-900 dark:text-slate-100"
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-200 dark:border-[#2B3820] flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-slate-200 dark:border-[#22325A] flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDraft(null)}
-                  className="rounded-lg border border-slate-200 dark:border-[#2B3820] px-3.5 py-2 font-medium text-slate-600 dark:text-slate-300"
+                  className="rounded-lg border border-slate-200 dark:border-[#22325A] px-3.5 py-2 font-medium text-slate-600 dark:text-slate-300"
                 >
                   Cancelar
                 </button>
@@ -1751,8 +1751,8 @@ export function IntegrationsHubPanel({
       {/* Modal Simulador de Webhook (PABX / CRM) */}
       {simConnector && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] shadow-2xl">
-            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#2B3820] flex items-center justify-between">
+          <div className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] shadow-2xl">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#22325A] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   Simular Webhook · {simConnector.provider}
@@ -1779,7 +1779,7 @@ export function IntegrationsHubPanel({
                   <select
                     value={simEventType}
                     onChange={(e) => setSimEventType(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 font-mono"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 font-mono"
                   >
                     {simConnector.category === 'pabx' ? (
                       <>
@@ -1804,7 +1804,7 @@ export function IntegrationsHubPanel({
                   <select
                     value={simClientId}
                     onChange={(e) => setSimClientId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2"
                   >
                     {accessibleClients.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1826,7 +1826,7 @@ export function IntegrationsHubPanel({
                     type="text"
                     value={simCallerOrEmail}
                     onChange={(e) => setSimCallerOrEmail(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 font-mono"
+                    className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 font-mono"
                   />
                 </div>
 
@@ -1839,7 +1839,7 @@ export function IntegrationsHubPanel({
                       type="text"
                       value={simExtension}
                       onChange={(e) => setSimExtension(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 font-mono"
+                      className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 font-mono"
                     />
                   </div>
                 ) : (
@@ -1851,7 +1851,7 @@ export function IntegrationsHubPanel({
                       type="text"
                       value={simTitle}
                       onChange={(e) => setSimTitle(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2"
+                      className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2"
                     />
                   </div>
                 )}
@@ -1865,11 +1865,11 @@ export function IntegrationsHubPanel({
                   rows={2}
                   value={simSummary}
                   onChange={(e) => setSimSummary(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2"
+                  className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2"
                 />
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] p-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#15213D] p-2.5 text-[11px] text-slate-500 dark:text-slate-400">
                 Para chamadas externas reais do {simConnector.provider}, envie <code className="font-mono">POST {simConnector.webhookPath}</code> com cabeçalho <code className="font-mono">x-vertice-webhook-key</code> configurado em <code className="font-mono">VERTICE_WEBHOOK_SECRET</code>.
               </div>
 
@@ -1877,7 +1877,7 @@ export function IntegrationsHubPanel({
                 <button
                   type="button"
                   onClick={() => setSimConnector(null)}
-                  className="rounded-lg border border-slate-200 dark:border-[#2B3820] px-3.5 py-2 font-medium"
+                  className="rounded-lg border border-slate-200 dark:border-[#22325A] px-3.5 py-2 font-medium"
                 >
                   Fechar
                 </button>

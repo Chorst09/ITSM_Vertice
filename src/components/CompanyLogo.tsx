@@ -394,7 +394,7 @@ export function CompanyLogoUploader({
           </div>
 
           <div className="rounded-xl border border-[#18262C] bg-[#080E11] px-3 py-2.5 flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#A0C243] to-[#62821F] flex items-center justify-center text-white font-display font-bold text-sm shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#60A5FA] to-[#2563EB] flex items-center justify-center text-white font-display font-bold text-sm shrink-0">
               V
             </div>
             <span className="h-5 w-px bg-white/15 shrink-0" aria-hidden="true" />

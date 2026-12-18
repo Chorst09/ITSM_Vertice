@@ -39,7 +39,7 @@ function formatDate(iso: string | null): string {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40';
+  'w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40';
 
 export function PublicApiKeysPanel({
   onFeedback,
@@ -167,7 +167,7 @@ export function PublicApiKeysPanel({
   const revokedCount = keys.filter((k) => k.revokedAt).length;
 
   return (
-    <section className="rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] p-5 space-y-4">
+    <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-emerald-50 dark:bg-emerald-500/10 p-2">
@@ -180,7 +180,7 @@ export function PublicApiKeysPanel({
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
               Outros sistemas (ERP, CRM, monitoramento, portais) podem abrir e acompanhar
               chamados e consultar ativos pela API REST em{' '}
-              <code className="rounded bg-slate-100 dark:bg-[#1B2513] px-1">{apiBase}</code>.
+              <code className="rounded bg-slate-100 dark:bg-[#15213D] px-1">{apiBase}</code>.
               Crie uma chave para cada sistema e revogue quando ele deixar de usar.
             </p>
           </div>
@@ -190,7 +190,7 @@ export function PublicApiKeysPanel({
             href="/api/v1/docs"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#152229]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#15213D] px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#152229]"
           >
             <BookOpen className="w-3.5 h-3.5" />
             Documentação
@@ -222,7 +222,7 @@ export function PublicApiKeysPanel({
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="flex-1 min-w-0 break-all rounded-md bg-white dark:bg-[#141C0E] border border-emerald-200 dark:border-emerald-500/30 px-3 py-2 text-xs text-slate-800 dark:text-slate-100">
+            <code className="flex-1 min-w-0 break-all rounded-md bg-white dark:bg-[#0E1830] border border-emerald-200 dark:border-emerald-500/30 px-3 py-2 text-xs text-slate-800 dark:text-slate-100">
               {newToken.token}
             </code>
             <button
@@ -252,7 +252,7 @@ export function PublicApiKeysPanel({
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#2B3820]">
+              <tr className="text-left text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#22325A]">
                 <th className="py-2 pr-3 font-medium">Nome</th>
                 <th className="py-2 pr-3 font-medium">Chave</th>
                 <th className="py-2 pr-3 font-medium">Empresa</th>
@@ -266,7 +266,7 @@ export function PublicApiKeysPanel({
               {visibleKeys.map((k) => (
                 <tr
                   key={k.id}
-                  className={`border-b border-slate-100 dark:border-[#2B3820] ${k.revokedAt ? 'opacity-50' : ''}`}
+                  className={`border-b border-slate-100 dark:border-[#22325A] ${k.revokedAt ? 'opacity-50' : ''}`}
                 >
                   <td className="py-2 pr-3">
                     <div className="font-medium text-slate-900 dark:text-slate-100">{k.name}</div>
@@ -285,7 +285,7 @@ export function PublicApiKeysPanel({
                       {k.scopes.map((s) => (
                         <span
                           key={s}
-                          className="rounded bg-slate-100 dark:bg-[#1B2513] px-1.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300"
+                          className="rounded bg-slate-100 dark:bg-[#15213D] px-1.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300"
                         >
                           {s}
                         </span>
@@ -348,7 +348,7 @@ export function PublicApiKeysPanel({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <form
             onSubmit={handleCreate}
-            className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] shadow-2xl p-5 space-y-4"
+            className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] shadow-2xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-slate-900 dark:text-white">

@@ -70,7 +70,7 @@ function Sparkline({ data, label }: { data: number[]; label: string }) {
         cx={last.x}
         cy={last.y}
         r={4}
-        className="fill-emerald-500 stroke-white dark:fill-emerald-400 dark:stroke-[#141C0E]"
+        className="fill-emerald-500 stroke-white dark:fill-emerald-400 dark:stroke-[#0E1830]"
         strokeWidth={2}
       />
     </svg>
@@ -116,7 +116,7 @@ export function KpiStatTile({
   return (
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
-      className={`kpi-tile group flex h-full flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#2B3820] dark:bg-[#141C0E] ${
+      className={`kpi-tile group flex h-full flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#22325A] dark:bg-[#0E1830] ${
         onClick
           ? 'cursor-pointer transition-colors hover:border-emerald-300 dark:hover:border-emerald-500/40'
           : ''

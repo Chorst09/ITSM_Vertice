@@ -70,8 +70,8 @@ export function AssetLabelsModal({ assets, clients, onClose }: AssetLabelsModalP
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 print:hidden" role="dialog" aria-modal="true" aria-label="Etiquetas com QR code">
         <button type="button" aria-label="Fechar" onClick={onClose} className="absolute inset-0 bg-slate-900/40 dark:bg-black/60" />
-        <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-[#2B3820] dark:bg-[#141C0E]">
-          <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#2B3820]">
+        <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-[#22325A] dark:bg-[#0E1830]">
+          <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#22325A]">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Etiquetas com QR code</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -93,7 +93,7 @@ export function AssetLabelsModal({ assets, clients, onClose }: AssetLabelsModalP
               </button>
             </div>
           </header>
-          <div className="overflow-y-auto bg-slate-50 p-5 dark:bg-[#0D1208]">
+          <div className="overflow-y-auto bg-slate-50 p-5 dark:bg-[#08101E]">
             {assets.length > 200 && (
               <p className="mb-3 text-xs text-amber-700 dark:text-amber-300">Mostrando as 200 primeiras. Filtre ou selecione menos ativos para imprimir o restante.</p>
             )}

@@ -140,14 +140,14 @@ export function AssetDetailDrawer({
   const history = asset.history ?? [];
 
   const inputCls =
-    'h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-[#2B3820] dark:bg-[#0D1208] dark:text-slate-100';
+    'h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-[#22325A] dark:bg-[#08101E] dark:text-slate-100';
   const labelCls = 'mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400';
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={`Ficha do ativo ${asset.tag}`}>
       <button type="button" aria-label="Fechar ficha" onClick={onClose} className="absolute inset-0 bg-slate-900/30 backdrop-blur-[1px] dark:bg-black/50" />
-      <aside className="relative flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-slate-200 bg-white shadow-2xl dark:border-[#2B3820] dark:bg-[#141C0E]">
-        <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#2B3820]">
+      <aside className="relative flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-slate-200 bg-white shadow-2xl dark:border-[#22325A] dark:bg-[#0E1830]">
+        <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#22325A]">
           <div className="min-w-0">
             <p className="font-mono text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">{asset.tag}</p>
             <h2 className="truncate text-base font-semibold text-slate-900 dark:text-white">{asset.name}</h2>
@@ -165,7 +165,7 @@ export function AssetDetailDrawer({
             <button
               type="button"
               onClick={onOpenWorkbench}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:text-slate-200 dark:hover:bg-white/5"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#22325A] dark:text-slate-200 dark:hover:bg-white/5"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Ficha técnica e rede
@@ -173,7 +173,7 @@ export function AssetDetailDrawer({
             <button
               type="button"
               onClick={onPrintLabel}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:text-slate-200 dark:hover:bg-white/5"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#22325A] dark:text-slate-200 dark:hover:bg-white/5"
             >
               <QrCode className="h-3.5 w-3.5" />
               Imprimir etiqueta
@@ -219,7 +219,7 @@ export function AssetDetailDrawer({
                       className={`flex w-full flex-col items-start gap-1 rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition-colors ${
                         current
                           ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200'
-                          : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-[#2B3820] dark:text-slate-300 dark:hover:bg-white/5'
+                          : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-[#22325A] dark:text-slate-300 dark:hover:bg-white/5'
                       }`}
                     >
                       <span className={`h-1 w-full rounded-full ${current ? 'bg-emerald-500' : passed ? 'bg-emerald-200 dark:bg-emerald-500/30' : 'bg-slate-200 dark:bg-white/10'}`} />
@@ -233,14 +233,14 @@ export function AssetDetailDrawer({
           </section>
 
           <section className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 p-3.5 dark:border-[#2B3820]">
+            <div className="rounded-xl border border-slate-200 p-3.5 dark:border-[#22325A]">
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Garantia</p>
               <p className="mt-1 text-sm font-semibold">
                 <WarrantyBadge asset={asset} nowMs={nowMs} />
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{WARRANTY_LABELS[warranty.state]}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 p-3.5 dark:border-[#2B3820]">
+            <div className="rounded-xl border border-slate-200 p-3.5 dark:border-[#22325A]">
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Valor contábil</p>
               {depreciation ? (
                 <>
@@ -323,14 +323,14 @@ export function AssetDetailDrawer({
               Histórico
             </h3>
             {history.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-[11px] text-slate-500 dark:border-[#2B3820] dark:text-slate-400">
+              <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-[11px] text-slate-500 dark:border-[#22325A] dark:text-slate-400">
                 Nenhuma alteração registrada ainda. A partir de agora, toda mudança neste ativo aparece aqui com autor e horário.
               </p>
             ) : (
-              <ol className="relative space-y-4 border-l border-slate-200 pl-4 dark:border-[#2B3820]">
+              <ol className="relative space-y-4 border-l border-slate-200 pl-4 dark:border-[#22325A]">
                 {history.map((entry) => (
                   <li key={entry.id} className="relative">
-                    <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#141C0E]" />
+                    <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#0E1830]" />
                     <p className="text-xs font-medium text-slate-800 dark:text-slate-100">
                       {entry.action === 'created' ? 'Ativo cadastrado' : entry.action === 'imported' ? 'Ativo importado' : 'Alteração'}
                       <span className="font-normal text-slate-500 dark:text-slate-400"> por {entry.actorName}</span>
@@ -357,7 +357,7 @@ export function AssetDetailDrawer({
             )}
           </section>
 
-          <section className="flex items-center gap-4 rounded-xl border border-slate-200 p-3.5 dark:border-[#2B3820]">
+          <section className="flex items-center gap-4 rounded-xl border border-slate-200 p-3.5 dark:border-[#22325A]">
             <AssetQrCode assetId={asset.id} size={88} />
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Escaneie para abrir esta ficha no celular. Quem escanear precisa estar logado e ter acesso a este cliente.

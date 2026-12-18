@@ -398,11 +398,11 @@ export function AssetInventoryPanel({
   };
 
   const selectCls =
-    'h-9 min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-200';
+    'h-9 min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-200';
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#2B3820] dark:bg-[#141C0E]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-[#2B3820] sm:px-5">
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#22325A] dark:bg-[#0E1830]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-[#22325A] sm:px-5">
         <div>
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Inventário de ativos</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -416,7 +416,7 @@ export function AssetInventoryPanel({
           <button
             type="button"
             onClick={onImport}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-200 dark:hover:bg-white/5"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-200 dark:hover:bg-white/5"
           >
             <Upload className="h-3.5 w-3.5" />
             Importar planilha
@@ -424,7 +424,7 @@ export function AssetInventoryPanel({
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-200 dark:hover:bg-white/5"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-200 dark:hover:bg-white/5"
           >
             <Download className="h-3.5 w-3.5" />
             {selectedInView.length > 0 ? `Exportar ${selectedInView.length}` : 'Exportar'}
@@ -448,7 +448,7 @@ export function AssetInventoryPanel({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por tag, nome, série, IP, fornecedor, NF…"
-            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-100"
+            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-100"
           />
         </label>
         {clientsPresent.length > 1 && (
@@ -505,7 +505,7 @@ export function AssetInventoryPanel({
             type="button"
             aria-expanded={columnsOpen}
             onClick={() => setColumnsOpen((v) => !v)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:bg-[#141C0E] dark:text-slate-200 dark:hover:bg-white/5"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-200 dark:hover:bg-white/5"
           >
             <Columns3 className="h-3.5 w-3.5" />
             Colunas
@@ -513,7 +513,7 @@ export function AssetInventoryPanel({
           {columnsOpen && (
             <>
               <button type="button" aria-label="Fechar seleção de colunas" className="fixed inset-0 z-20 cursor-default" onClick={() => setColumnsOpen(false)} />
-              <div className="absolute right-0 z-30 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-[#2B3820] dark:bg-[#141C0E]">
+              <div className="absolute right-0 z-30 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-[#22325A] dark:bg-[#0E1830]">
                 <p className="px-2 pb-1.5 pt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Colunas visíveis</p>
                 {COLUMNS.map((c) => (
                   <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/5">
@@ -549,7 +549,7 @@ export function AssetInventoryPanel({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-y border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500 dark:border-[#2B3820] dark:bg-white/[0.02] dark:text-slate-400">
+            <tr className="border-y border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500 dark:border-[#22325A] dark:bg-white/[0.02] dark:text-slate-400">
               <th className="w-10 py-2.5 pl-4 pr-1 sm:pl-5">
                 <input type="checkbox" aria-label="Selecionar todos" checked={allVisibleSelected} onChange={toggleAll} className="h-3.5 w-3.5 accent-emerald-600" />
               </th>
@@ -563,7 +563,7 @@ export function AssetInventoryPanel({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-[#2B3820]">
+          <tbody className="divide-y divide-slate-100 dark:divide-[#22325A]">
             {sorted.map((asset) => (
               <tr
                 key={asset.id}
@@ -611,7 +611,7 @@ export function AssetInventoryPanel({
           </tbody>
         </table>
       </div>
-      <p className="flex items-center gap-1.5 border-t border-slate-200 px-4 py-2.5 text-[11px] text-slate-500 dark:border-[#2B3820] dark:text-slate-400 sm:px-5">
+      <p className="flex items-center gap-1.5 border-t border-slate-200 px-4 py-2.5 text-[11px] text-slate-500 dark:border-[#22325A] dark:text-slate-400 sm:px-5">
         <Printer className="h-3 w-3" />
         Marque linhas para exportar ou imprimir etiquetas só dos selecionados.
       </p>

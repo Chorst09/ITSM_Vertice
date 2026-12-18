@@ -86,7 +86,7 @@ export const SLA_BUCKET_META: Record<
     label: 'No Prazo',
     shortLabel: 'No Prazo',
     detail: 'Dentro da janela contratada',
-    color: '#7FA22B',
+    color: '#3B82F6',
     gradientTo: '#22d3ee',
   },
   at_risk: {
@@ -177,7 +177,7 @@ export function TicketSlaStatusColumnsChart({
     <div className="space-y-3 select-none">
       {/* Barra de proporção contínua */}
       <div className="space-y-1.5">
-        <div className="h-2.5 w-full rounded-md bg-slate-100 dark:bg-[#1B2513] overflow-hidden flex border border-slate-200/70 dark:border-[#2B3820]">
+        <div className="h-2.5 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden flex border border-slate-200/70 dark:border-[#22325A]">
           {totalCount === 0 ? (
             <div className="h-full w-full bg-slate-200 dark:bg-slate-800" />
           ) : (
@@ -240,7 +240,7 @@ export function TicketSlaStatusColumnsChart({
               y2={y}
               stroke="currentColor"
               strokeDasharray="3 4"
-              className="text-slate-200 dark:text-[#2B3820]"
+              className="text-slate-200 dark:text-[#22325A]"
               strokeWidth="1"
             />
           );
@@ -284,7 +284,7 @@ export function TicketSlaStatusColumnsChart({
                 width={barW}
                 height={plotH}
                 rx={8}
-                className="fill-slate-100/80 dark:fill-[#1B2513]/80"
+                className="fill-slate-100/80 dark:fill-[#15213D]/80"
               />
 
               <motion.rect
@@ -358,7 +358,7 @@ export function TicketSlaStatusColumnsChart({
       </svg>
 
       {focusedRow && (
-        <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-[#2B3820] pt-2.5 text-[11px]">
+        <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-[#22325A] pt-2.5 text-[11px]">
           <span className="text-slate-600 dark:text-slate-300 font-medium truncate">
             {focusedRow.label} · {focusedRow.detail}
           </span>
@@ -436,8 +436,8 @@ export function TicketSlaUrgencyTimelineChart({
             onClick={() => onSelectTicket(item.ticket.id)}
             className={`w-full text-left rounded-lg px-2.5 py-2 transition-colors border ${
               isHover
-                ? 'border-[#A0C243]/50 bg-slate-50 dark:bg-[#1B2513]'
-                : 'border-transparent hover:bg-slate-50/70 dark:hover:bg-[#1B2513]/60'
+                ? 'border-[#60A5FA]/50 bg-slate-50 dark:bg-[#15213D]'
+                : 'border-transparent hover:bg-slate-50/70 dark:hover:bg-[#15213D]/60'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs mb-1">
@@ -466,7 +466,7 @@ export function TicketSlaUrgencyTimelineChart({
               </span>
             </div>
 
-            <div className="relative h-2.5 w-full rounded-md bg-slate-100 dark:bg-[#1B2513] overflow-hidden border border-slate-200/70 dark:border-[#2B3820]">
+            <div className="relative h-2.5 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden border border-slate-200/70 dark:border-[#22325A]">
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -512,7 +512,7 @@ export function TicketSlaUrgencyTimelineChart({
         );
       })}
 
-      <div className="pt-2 border-t border-slate-100 dark:border-[#2B3820] flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+      <div className="pt-2 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
             <span className="w-2 h-2 rounded-xs bg-amber-500" />
@@ -606,7 +606,7 @@ export function TicketSlaByPriorityChart({
               y2={y}
               stroke="currentColor"
               strokeDasharray="3 4"
-              className="text-slate-200 dark:text-[#2B3820]"
+              className="text-slate-200 dark:text-[#22325A]"
             />
           );
         })}
@@ -653,7 +653,7 @@ export function TicketSlaByPriorityChart({
                 width={barW}
                 height={plotH}
                 rx={7}
-                className="fill-slate-100/80 dark:fill-[#1B2513]/80"
+                className="fill-slate-100/80 dark:fill-[#15213D]/80"
               />
 
               {onTrackH > 0 && (
@@ -663,7 +663,7 @@ export function TicketSlaByPriorityChart({
                   width={barW}
                   height={onTrackH}
                   rx={3}
-                  fill="#7FA22B"
+                  fill="#3B82F6"
                   filter={isHover ? `url(#${uid}-glow)` : undefined}
                   initial={{ scaleY: 0 }}
                   animate={{ scaleY: 1 }}
@@ -747,7 +747,7 @@ export function TicketSlaByPriorityChart({
         })}
       </svg>
 
-      <div className="pt-2 border-t border-slate-100 dark:border-[#2B3820] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="pt-2 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500" />
