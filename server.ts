@@ -77,7 +77,16 @@ import {
   deliverWhatsAppAlert,
   dispatchTicketInteractionAlerts,
   getAlertChannelsStatus,
+  validateWebhookEnvUrl,
+  WHATSAPP_API_VERSION_REGEX,
+  WHATSAPP_PHONE_ID_REGEX,
+  type AlertTicketInfo,
 } from './server/alertChannels.ts';
+import {
+  getAlertChannelsConfigView,
+  getChannelSetting,
+  updateAlertChannelsConfig,
+} from './server/alertChannelConfig.ts';
 import { RealtimeHub } from './server/realtime.ts';
 import { createInitialSeedState } from './src/data/seedData.ts';
 import {
@@ -105,7 +114,7 @@ const MS_SCOPES = 'openid profile email User.Read Mail.Send';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function getTenantId(): string {
-  const raw = (process.env['MICROSOFT_TENANT_ID'] || 'common').trim();
+  const raw = (getChannelSetting('MICROSOFT_TENANT_ID') || 'common').trim();
   return /^[a-zA-Z0-9._-]+$/.test(raw) ? raw : 'common';
 }
 
@@ -175,10 +184,11 @@ const STATE_COOKIE_BASE = {
 // MICROSOFT ENTRA ID / OUTLOOK OAUTH 2.0 PKCE
 // ============================================================================
 app.get('/api/microsoft/auth/url', (_req, res) => {
-  const clientId = process.env['MICROSOFT_CLIENT_ID'];
+  const clientId = getChannelSetting('MICROSOFT_CLIENT_ID');
   if (!clientId) {
     res.status(500).json({
-      error: 'MICROSOFT_CLIENT_ID não está configurado em Settings > Secrets.',
+      error:
+        'Client ID da Microsoft não configurado. Use "Configurar" no card Microsoft da Central de Alertas.',
     });
     return;
   }
@@ -230,8 +240,8 @@ app.get(['/auth/callback', '/auth/callback/'], async (req, res) => {
     return;
   }
 
-  const clientId = process.env['MICROSOFT_CLIENT_ID'] || '';
-  const clientSecret = process.env['MICROSOFT_CLIENT_SECRET'] || '';
+  const clientId = getChannelSetting('MICROSOFT_CLIENT_ID') || '';
+  const clientSecret = getChannelSetting('MICROSOFT_CLIENT_SECRET') || '';
   if (!clientId || !clientSecret) {
     res
       .status(500)
@@ -339,7 +349,7 @@ app.get('/api/microsoft/auth/status', (req, res) => {
   const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
   const session = getSessionEntry(sid);
   const configured = Boolean(
-    process.env['MICROSOFT_CLIENT_ID'] && process.env['MICROSOFT_CLIENT_SECRET']
+    getChannelSetting('MICROSOFT_CLIENT_ID') && getChannelSetting('MICROSOFT_CLIENT_SECRET')
   );
   res.json({
     connected: Boolean(session),
@@ -708,6 +718,156 @@ app.post('/api/alerts/send-direct', async (req, res) => {
     state: scopeWorkspaceForUser(nextState, auth.user),
     revision,
   });
+});
+
+// ----------------------------------------------------------------------------
+// Configuração dos canais de alerta pela interface (botão "Configurar")
+// ----------------------------------------------------------------------------
+
+function validateAlertChannelValue(key: string, value: string): string | null {
+  switch (key) {
+    case 'MICROSOFT_TEAMS_WEBHOOK_URL':
+    case 'WHATSAPP_GATEWAY_WEBHOOK_URL': {
+      const check = validateWebhookEnvUrl(value);
+      return check.ok ? null : check.error || 'URL inválida.';
+    }
+    case 'GOOGLE_CHAT_WEBHOOK_URL': {
+      const check = validateWebhookEnvUrl(value, 'chat.googleapis.com');
+      return check.ok ? null : check.error || 'URL inválida.';
+    }
+    case 'MICROSOFT_CLIENT_ID':
+      return /^[0-9a-fA-F-]{32,36}$/.test(value) ? null : 'informe o GUID do aplicativo.';
+    case 'MICROSOFT_TENANT_ID':
+      return /^[a-zA-Z0-9._-]{2,100}$/.test(value) ? null : 'informe o GUID ou domínio do tenant.';
+    case 'WHATSAPP_PHONE_NUMBER_ID':
+      return WHATSAPP_PHONE_ID_REGEX.test(value) ? null : 'use apenas o ID numérico do número.';
+    case 'WHATSAPP_API_VERSION':
+      return WHATSAPP_API_VERSION_REGEX.test(value) ? null : 'use o formato v23.0.';
+    case 'WHATSAPP_TEMPLATE_NAME':
+      return /^[a-z0-9_]{1,512}$/.test(value)
+        ? null
+        : 'use o nome do modelo como aparece na Meta (minúsculas, números e _).';
+    case 'WHATSAPP_TEMPLATE_LANGUAGE':
+      return /^[a-z]{2,3}(_[A-Z]{2})?$/.test(value) ? null : 'use o código do idioma, ex: pt_BR.';
+    case 'GOOGLE_CHAT_THREAD_PER_TICKET':
+      return value === 'true' || value === 'false' ? null : 'valor deve ser true ou false.';
+    default:
+      return /[\r\n]/.test(value) ? 'não use quebras de linha.' : null;
+  }
+}
+
+app.get('/api/alerts/channels-config', (req, res) => {
+  const ws = loadWorkspaceState();
+  const auth = requireAuthenticatedUser(req, res, ws);
+  if (!auth) return;
+  const roleCheck = assertRole(auth.user, ['master', 'admin']);
+  if (!roleCheck.ok) {
+    res.status(403).json({ error: roleCheck.error });
+    return;
+  }
+  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+  res.json({
+    ok: true,
+    canEdit: auth.user.role === 'master',
+    fields: getAlertChannelsConfigView(),
+    channels: getAlertChannelsStatus(Boolean(getSessionEntry(sid))),
+    callbackUri: getRedirectUri('/auth/callback'),
+  });
+});
+
+app.put('/api/alerts/channels-config', (req, res) => {
+  if (!isAllowedBrowserOrigin(req)) {
+    res.status(403).json({ error: 'Origem não autorizada.' });
+    return;
+  }
+  const ws = loadWorkspaceState();
+  const auth = requireAuthenticatedUser(req, res, ws);
+  if (!auth) return;
+  const roleCheck = assertRole(auth.user, ['master']);
+  if (!roleCheck.ok) {
+    res.status(403).json({ error: roleCheck.error });
+    return;
+  }
+  const values = (req.body as { values?: unknown } | undefined)?.values;
+  if (!values || typeof values !== 'object' || Array.isArray(values)) {
+    res.status(400).json({ error: 'Envie os campos em "values".' });
+    return;
+  }
+  const result = updateAlertChannelsConfig(
+    values as Record<string, unknown>,
+    auth.user.name,
+    validateAlertChannelValue
+  );
+  if (!result.ok) {
+    res.status(400).json({ error: result.error, field: result.field });
+    return;
+  }
+  if (result.changedKeys.length > 0) {
+    console.log(
+      `[alert-channels] ${auth.user.name} alterou: ${result.changedKeys.join(', ')}`
+    );
+  }
+  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+  res.json({
+    ok: true,
+    changedKeys: result.changedKeys,
+    fields: getAlertChannelsConfigView(),
+    channels: getAlertChannelsStatus(Boolean(getSessionEntry(sid))),
+  });
+});
+
+app.post('/api/alerts/channels-test', async (req, res) => {
+  if (!isAllowedBrowserOrigin(req)) {
+    res.status(403).json({ error: 'Origem não autorizada.' });
+    return;
+  }
+  const ws = loadWorkspaceState();
+  const auth = requireAuthenticatedUser(req, res, ws);
+  if (!auth) return;
+  const roleCheck = assertRole(auth.user, ['master', 'admin']);
+  if (!roleCheck.ok) {
+    res.status(403).json({ error: roleCheck.error });
+    return;
+  }
+  const body = (req.body || {}) as { channel?: string; recipient?: string };
+  const testTicket: AlertTicketInfo = {
+    code: 'TESTE-0000',
+    priority: 'P4',
+    title: 'Teste de integração da Central de Alertas',
+    channel: 'Portal',
+  };
+  const common = {
+    ticket: testTicket,
+    actorName: auth.user.name,
+    eventLabel: 'Mensagem de teste',
+    message: `Se você recebeu esta mensagem, o canal está configurado corretamente. Enviado por ${auth.user.name}.`,
+  };
+
+  let outcome;
+  if (body.channel === 'teams') {
+    outcome = await deliverMicrosoftTeamsAlert(common);
+  } else if (body.channel === 'googleChat') {
+    outcome = await deliverGoogleChatAlert(common);
+  } else if (body.channel === 'whatsapp') {
+    const phone = (body.recipient || auth.user.phone || '').toString().slice(0, 32);
+    outcome = await deliverWhatsAppAlert({ ...common, toPhone: phone });
+  } else if (body.channel === 'outlook') {
+    const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+    const msSession = getSessionEntry(sid);
+    outcome = await deliverMicrosoft365EmailAlert({
+      accessToken: msSession?.accessToken,
+      senderName: msSession?.userName,
+      senderEmail: msSession?.userEmail,
+      toEmail: (body.recipient || msSession?.userEmail || auth.user.email || '').toString().slice(0, 254),
+      ticket: testTicket,
+      eventLabel: common.eventLabel,
+      message: common.message,
+    });
+  } else {
+    res.status(400).json({ error: 'Canal de teste inválido.' });
+    return;
+  }
+  res.json({ ok: outcome.status === 'sent', outcome });
 });
 
 // ============================================================================

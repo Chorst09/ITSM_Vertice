@@ -8,6 +8,7 @@
  * (útil para desenvolvimento).
  */
 import { createInitialSeedState } from '../src/data/seedData.ts';
+import { primeAlertChannelsConfigFromPostgres } from './alertChannelConfig.ts';
 import {
   primeCredentialStore,
   readLegacyCredentialFile,
@@ -76,6 +77,8 @@ export async function initStorage(
   } else {
     primeCredentialStore(credentials);
   }
+
+  await primeAlertChannelsConfigFromPostgres();
 
   await drainPostgresWrites();
   console.log('[storage] PostgreSQL conectado.');
