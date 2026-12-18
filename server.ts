@@ -551,8 +551,7 @@ app.post('/api/alerts/dispatch-interaction', async (req, res) => {
   const scopeIds = resolveCompanyScopeIds(auth.user, ws.clients);
   if (
     scopeIds !== null &&
-    !scopeIds.includes(ticket.clientId) &&
-    ticket.requesterId !== auth.user.id
+    !scopeIds.includes(ticket.clientId)
   ) {
     res.status(403).json({ error: 'Chamado fora do escopo autorizado.' });
     return;
@@ -2308,6 +2307,16 @@ async function startServer() {
       const wsState = loadWorkspaceState();
       return wsState.users.find((u) => u.id === session.userId) ?? null;
     },
+    // Resumos de "workspace:updated" citam códigos de chamado; só a equipe
+    // com acesso a todas as empresas recebe o texto.
+    unrestrictedUserIds: () => {
+      const wsState = loadWorkspaceState();
+      return new Set(
+        wsState.users
+          .filter((u) => resolveCompanyScopeIds(u, wsState.clients) === null)
+          .map((u) => u.id)
+      );
+    },
     canAccessTicket: (userId, ticketId) => {
       const wsState = loadWorkspaceState();
       const user = wsState.users.find((u) => u.id === userId);
@@ -2315,7 +2324,7 @@ async function startServer() {
       if (!user || !ticket) return false;
       const scopeIds = resolveCompanyScopeIds(user, wsState.clients);
       if (scopeIds === null) return true;
-      return scopeIds.includes(ticket.clientId) || ticket.requesterId === user.id;
+      return scopeIds.includes(ticket.clientId);
     },
   });
 
