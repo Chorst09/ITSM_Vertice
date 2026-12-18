@@ -65,7 +65,7 @@ export function MyQueuePanel({
   return (
     <section
       aria-label="Minha fila"
-      className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-[#18262C] dark:bg-[#0B1216]"
+      className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-[#2B3820] dark:bg-[#141C0E]"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Minha fila</h2>
@@ -92,7 +92,7 @@ export function MyQueuePanel({
               key={s.key}
               type="button"
               onClick={s.onClick}
-              className="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-3 text-left transition-colors hover:border-slate-300 dark:border-[#18262C] dark:hover:border-slate-600"
+              className="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-3 text-left transition-colors hover:border-slate-300 dark:border-[#2B3820] dark:hover:border-slate-600"
             >
               <Icon className={`h-4 w-4 shrink-0 ${tone}`} />
               <span className="min-w-0">

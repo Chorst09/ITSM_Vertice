@@ -321,7 +321,7 @@ function UserAvatarStack({
           <div
             key={u.id}
             title={u.name}
-            className="relative w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#0B1216] bg-slate-200 dark:bg-[#101A1F] flex items-center justify-center overflow-hidden text-[10px] font-bold text-slate-700 dark:text-slate-200 shrink-0"
+            className="relative w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#141C0E] bg-slate-200 dark:bg-[#1B2513] flex items-center justify-center overflow-hidden text-[10px] font-bold text-slate-700 dark:text-slate-200 shrink-0"
           >
             {showImg ? (
               <img
@@ -822,7 +822,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                 <button
                   type="button"
                   onClick={onOpenNewTicket}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] hover:bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors shadow-[0_4px_14px_-4px_rgba(16,185,129,0.5)]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#7FA22B] hover:bg-[#62821F] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors shadow-[0_4px_14px_-4px_rgba(127,162,43,0.5)]"
                 >
                   <Plus className="w-4 h-4" />
                   Abrir Novo Chamado
@@ -830,14 +830,14 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateModule('tickets')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#101A1F] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-emerald-400/50 dark:hover:border-[#22353D] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-emerald-400/50 dark:hover:border-[#394A26] transition-colors"
                 >
                   Explorar Chamados & Kanban
-                  <ArrowRight className="w-4 h-4 text-emerald-500 dark:text-[#34D399]" />
+                  <ArrowRight className="w-4 h-4 text-emerald-500 dark:text-[#A0C243]" />
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-slate-100 dark:border-[#18262C] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <div className="pt-2 border-t border-slate-100 dark:border-[#2B3820] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   Escopo atual:{' '}
                   <strong className="font-semibold text-slate-800 dark:text-slate-200">
@@ -900,7 +900,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
           </div>
 
           {activeUser.role !== 'requester' && state.clients.length > 0 && (
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-3 py-2 shrink-0">
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] px-3 py-2 shrink-0">
               <label
                 htmlFor="architecture-client-filter"
                 className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap"
@@ -1016,8 +1016,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                   onClick={() => setSelectedStageId('n1')}
                   className={`px-2 py-0.5 rounded-md border text-[11px] font-mono font-semibold tabular-nums transition-colors whitespace-nowrap ${
                     selectedStageId === 'n1'
-                      ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-700 dark:text-[#34D399]'
-                      : 'border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#101A1F] text-slate-600 dark:text-slate-300 hover:border-emerald-400/50'
+                      ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-700 dark:text-[#A0C243]'
+                      : 'border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] text-slate-600 dark:text-slate-300 hover:border-emerald-400/50'
                   }`}
                 >
                   N1: {n1Tickets.length}
@@ -1027,8 +1027,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                   onClick={() => setSelectedStageId('n2')}
                   className={`px-2 py-0.5 rounded-md border text-[11px] font-mono font-semibold tabular-nums transition-colors whitespace-nowrap ${
                     selectedStageId === 'n2'
-                      ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-700 dark:text-[#34D399]'
-                      : 'border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#101A1F] text-slate-600 dark:text-slate-300 hover:border-emerald-400/50'
+                      ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-700 dark:text-[#A0C243]'
+                      : 'border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] text-slate-600 dark:text-slate-300 hover:border-emerald-400/50'
                   }`}
                 >
                   N2: {n2Tickets.length}
@@ -1061,7 +1061,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
             const isHealthy = clampedPct >= 85;
             const isCritical = clampedPct < 50;
             const strokeColor = isHealthy
-              ? '#10b981'
+              ? '#7FA22B'
               : isCritical
                 ? '#f43f5e'
                 : '#f59e0b';
@@ -1129,7 +1129,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
 
         {/* 3. Diagrama Interativo de 5 Camadas — Operação Multi-Cliente ITIL v4 */}
         <div className="luminous-card luminous-slate p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#18262C] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#2B3820] pb-4">
             <h4 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
               Fluxo Interativo de Escalonamento — Operação Multi-Cliente ITIL v4
             </h4>
@@ -1150,10 +1150,10 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                 (selectedStageId === stage.id ||
                   selectedStageId === nextStage.id);
 
-              const cardContainerClass = `group flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#34D399] ${
+              const cardContainerClass = `group flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#A0C243] ${
                 isSelected
-                  ? 'border-emerald-500 dark:border-emerald-400/80 bg-emerald-50/75 dark:bg-[#101A1F] ring-1 ring-emerald-400/25'
-                  : 'border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#080E11] hover:border-emerald-400/70 dark:hover:border-[#22353D]'
+                  ? 'border-emerald-500 dark:border-emerald-400/80 bg-emerald-50/75 dark:bg-[#1B2513] ring-1 ring-emerald-400/25'
+                  : 'border-slate-200 dark:border-[#2B3820] bg-slate-50/70 dark:bg-[#10160A] hover:border-emerald-400/70 dark:hover:border-[#394A26]'
               }`;
 
               const renderStageBody = () => {
@@ -1175,7 +1175,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#18262C] space-y-2.5">
+                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#2B3820] space-y-2.5">
                         <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
                           <div className="tabular-nums">
                             Tempo limite 1ª resp.: {operationalBenchmarks.p1ResponseMin}m
@@ -1187,8 +1187,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                           <span
                             className={`inline-flex w-full items-center justify-center rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                               isSelected
-                                ? 'border-[#34D399]/60 bg-[#10B981]/15 text-emerald-800 dark:text-[#34D399]'
-                                : 'border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] text-slate-700 dark:text-slate-200 group-hover:border-[#38BDF8]/50'
+                                ? 'border-[#A0C243]/60 bg-[#7FA22B]/15 text-emerald-800 dark:text-[#A0C243]'
+                                : 'border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] text-slate-700 dark:text-slate-200 group-hover:border-[#38BDF8]/50'
                             }`}
                           >
                             {isSelected ? 'Fila Selecionada' : 'Inspecionar Fila'}
@@ -1216,8 +1216,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                           <span
                             className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                               isSelected
-                                ? 'border-[#34D399]/60 bg-[#10B981]/15 text-emerald-800 dark:text-[#34D399]'
-                                : 'border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] text-slate-600 dark:text-slate-300'
+                                ? 'border-[#A0C243]/60 bg-[#7FA22B]/15 text-emerald-800 dark:text-[#A0C243]'
+                                : 'border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             {isSelected ? 'Selecionado' : 'Inspecionar'}
@@ -1225,7 +1225,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#18262C] space-y-2.5">
+                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#2B3820] space-y-2.5">
                         <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
                           <div>
                             SLA Crítico: {stageTicketMetrics.n1.breached} · Alertas: {stageTicketMetrics.n1.atRisk}
@@ -1261,8 +1261,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                           <span
                             className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                               isSelected
-                                ? 'border-[#34D399]/60 bg-[#10B981]/15 text-emerald-800 dark:text-[#34D399]'
-                                : 'border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] text-slate-600 dark:text-slate-300'
+                                ? 'border-[#A0C243]/60 bg-[#7FA22B]/15 text-emerald-800 dark:text-[#A0C243]'
+                                : 'border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             {isSelected ? 'Selecionado' : 'Inspecionar'}
@@ -1270,7 +1270,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#18262C] space-y-2.5">
+                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#2B3820] space-y-2.5">
                         <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
                           <div>
                             SLA: {operationalBenchmarks.n2ResHours}h · Escalonamento N1 → N2
@@ -1303,8 +1303,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                           <span
                             className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                               isSelected
-                                ? 'border-[#34D399]/60 bg-[#10B981]/15 text-emerald-800 dark:text-[#34D399]'
-                                : 'border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] text-slate-600 dark:text-slate-300'
+                                ? 'border-[#A0C243]/60 bg-[#7FA22B]/15 text-emerald-800 dark:text-[#A0C243]'
+                                : 'border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             {isSelected ? 'Selecionado' : 'Inspecionar'}
@@ -1312,7 +1312,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#18262C] space-y-2.5">
+                      <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#2B3820] space-y-2.5">
                         <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
                           <div>
                             SLA: {operationalBenchmarks.n3ResHours}h · Investigação Raiz
@@ -1346,8 +1346,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                         <span
                           className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                             isSelected
-                              ? 'border-[#34D399]/60 bg-[#10B981]/15 text-emerald-800 dark:text-[#34D399]'
-                              : 'border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] text-slate-600 dark:text-slate-300'
+                              ? 'border-[#A0C243]/60 bg-[#7FA22B]/15 text-emerald-800 dark:text-[#A0C243]'
+                              : 'border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           {isSelected ? 'Selecionado' : 'Inspecionar'}
@@ -1355,7 +1355,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#18262C] space-y-1 text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                    <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-[#2B3820] space-y-1 text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
                       <div>Retroalimentação contínua</div>
                       <div>
                         {operationalBenchmarks.knownErrorsCount} erros conhecidos · {operationalBenchmarks.openProblemsCount} problemas
@@ -1401,9 +1401,9 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
           </div>
 
           {/* Faixa inferior de retroalimentação KEDB */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-[#18262C] bg-slate-50/80 dark:bg-[#101A1F] px-4 py-3 text-xs text-slate-700 dark:text-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-[#2B3820] bg-slate-50/80 dark:bg-[#1B2513] px-4 py-3 text-xs text-slate-700 dark:text-slate-200">
             <div className="flex items-center gap-2.5">
-              <Lightbulb className="w-4 h-4 text-[#34D399] shrink-0" />
+              <Lightbulb className="w-4 h-4 text-[#A0C243] shrink-0" />
               <span>
                 Retroalimentação contínua:{' '}
                 <strong className="font-semibold text-slate-900 dark:text-white tabular-nums">
@@ -1415,7 +1415,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
             <button
               type="button"
               onClick={() => onNavigateModule('knowledge')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#34D399] hover:underline whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#A0C243] hover:underline whitespace-nowrap shrink-0"
             >
               Abrir KEDB
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1423,7 +1423,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
           </div>
 
           {/* Painel de Detalhe do Estágio Selecionado */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-xl border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#080E11] p-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-xl border border-slate-200 dark:border-[#2B3820] bg-slate-50/70 dark:bg-[#10160A] p-5">
             <div className="lg:col-span-7 space-y-4">
               <div className="space-y-1">
                 <div className="text-xs font-mono font-semibold text-sky-700 dark:text-cyan-400">
@@ -1566,9 +1566,9 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
               <button
                 type="button"
                 onClick={() => openTierEditor(0)}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-emerald-400/60 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#1B2513] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-emerald-400/60 transition-colors whitespace-nowrap shrink-0"
               >
-                <Pencil className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399]" />
+                <Pencil className="w-3.5 h-3.5 text-emerald-600 dark:text-[#A0C243]" />
                 Editar Modelo N1, N2 e N3
               </button>
             )}
@@ -1607,7 +1607,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             type="button"
                             onClick={() => openTierEditor(idx)}
                             title={`Editar camada ${tier.level}`}
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#101A1F] px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400/60 transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#1B2513] px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400/60 transition-colors whitespace-nowrap"
                           >
                             <Pencil className="w-3 h-3" />
                             Editar
@@ -1699,9 +1699,9 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
             if (e.key === 'Escape') setEditorOpen(false);
           }}
         >
-          <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] shadow-2xl overflow-hidden">
             {/* Cabeçalho do Editor */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#18262C] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#2B3820] px-6 py-4">
               <div>
                 <div className="text-xs font-semibold text-sky-700 dark:text-[#38BDF8]">
                   Estrutura Especializada de Suporte
@@ -1718,14 +1718,14 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 aria-label="Fechar editor"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#101A1F]"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#1B2513]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Barra de Escopo (Master global ou por empresa / Administrador apenas sua Matriz e Filiais) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#18262C] bg-slate-50/80 dark:bg-[#080E11] px-6 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-[#2B3820] bg-slate-50/80 dark:bg-[#10160A] px-6 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor="tier-editor-scope"
@@ -1737,7 +1737,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                   id="tier-editor-scope"
                   value={editorTargetScope}
                   onChange={(e) => handleEditorScopeChange(e.target.value)}
-                  className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none"
+                  className="rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#141C0E] px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none"
                 >
                   {activeUser.role === 'master' && (
                     <option value="global">
@@ -1766,8 +1766,8 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                     }}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                       idx === editorActiveTierIdx
-                        ? 'bg-[#10B981] text-white'
-                        : 'bg-white dark:bg-[#0B1216] border border-slate-200 dark:border-[#18262C] text-slate-600 dark:text-slate-300 hover:border-[#38BDF8]'
+                        ? 'bg-[#7FA22B] text-white'
+                        : 'bg-white dark:bg-[#141C0E] border border-slate-200 dark:border-[#2B3820] text-slate-600 dark:text-slate-300 hover:border-[#38BDF8]'
                     }`}
                   >
                     {tier.code} · {tier.level}
@@ -1794,7 +1794,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             title: e.target.value,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       />
                     </label>
 
@@ -1810,7 +1810,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             tierTag: e.target.value,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       />
                     </label>
 
@@ -1825,7 +1825,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             groupId: e.target.value,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       >
                         {state.groups.map((grp) => (
                           <option key={grp.id} value={grp.id}>
@@ -1847,7 +1847,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             slaTarget: e.target.value,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       />
                     </label>
                   </div>
@@ -1864,7 +1864,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                           description: e.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                     />
                   </label>
 
@@ -1889,7 +1889,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                                 e.target.value
                               )
                             }
-                            className="flex-1 rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                            className="flex-1 rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                           />
                           <button
                             type="button"
@@ -1902,7 +1902,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             }
                             disabled={bulletIdx === 0}
                             title="Mover para cima"
-                            className="rounded-lg border border-slate-200 dark:border-[#18262C] p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-35"
+                            className="rounded-lg border border-slate-200 dark:border-[#2B3820] p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-35"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
                           </button>
@@ -1919,7 +1919,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                               bulletIdx === activeTier.scopeItems.length - 1
                             }
                             title="Mover para baixo"
-                            className="rounded-lg border border-slate-200 dark:border-[#18262C] p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-35"
+                            className="rounded-lg border border-slate-200 dark:border-[#2B3820] p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-35"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
                           </button>
@@ -1932,7 +1932,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                               )
                             }
                             title="Remover item"
-                            className="rounded-lg border border-slate-200 dark:border-[#18262C] p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                            className="rounded-lg border border-slate-200 dark:border-[#2B3820] p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1952,12 +1952,12 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                           }
                         }}
                         placeholder="Adicionar nova atividade de escopo..."
-                        className="flex-1 rounded-lg border border-dashed border-slate-300 dark:border-[#22353D] bg-slate-50/70 dark:bg-[#080E11] px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="flex-1 rounded-lg border border-dashed border-slate-300 dark:border-[#394A26] bg-slate-50/70 dark:bg-[#10160A] px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleAddScopeBullet(editorActiveTierIdx)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 dark:bg-[#101A1F] border border-slate-200 dark:border-[#18262C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#18262C] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 dark:bg-[#1B2513] border border-slate-200 dark:border-[#2B3820] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#18262C] whitespace-nowrap shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Adicionar
@@ -1966,7 +1966,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                   </div>
 
                   {/* Ação do Card & Estilo Visual */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-[#18262C]">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-[#2B3820]">
                     <label className="space-y-1.5 block">
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                         Texto do Botão
@@ -1979,7 +1979,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             actionLabel: e.target.value,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       />
                     </label>
 
@@ -1994,7 +1994,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             targetModule: e.target.value as AppModule,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       >
                         {TIER_MODULE_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -2015,7 +2015,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                             accentColor: e.target.value as SupportTierModel['accentColor'],
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                       >
                         {Object.entries(TIER_COLOR_STYLES).map(([key, cfg]) => (
                           <option key={key} value={key}>
@@ -2027,7 +2027,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                   </div>
 
                   {/* Imagem Ilustrativa */}
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center pt-2 border-t border-slate-100 dark:border-[#18262C]">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center pt-2 border-t border-slate-100 dark:border-[#2B3820]">
                     <div className="md:col-span-4">
                       <VisualImageFrame
                         src={activeTier.imageSrc}
@@ -2057,7 +2057,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                               });
                             }
                           }}
-                          className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                         >
                           {TIER_IMAGE_PRESETS.map((preset) => (
                             <option key={preset.src} value={preset.src}>
@@ -2080,7 +2080,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                               imageSrc: e.target.value,
                             })
                           }
-                          className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-3 py-2 font-mono text-[11px] text-slate-900 dark:text-white focus:border-[#34D399] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 dark:border-[#2B3820] bg-white dark:bg-[#10160A] px-3 py-2 font-mono text-[11px] text-slate-900 dark:text-white focus:border-[#A0C243] focus:outline-none"
                         />
                       </label>
                     </div>
@@ -2090,11 +2090,11 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
             })()}
 
             {/* Rodapé de Ações */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-[#18262C] bg-slate-50/80 dark:bg-[#080E11] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-[#2B3820] bg-slate-50/80 dark:bg-[#10160A] px-6 py-4">
               <button
                 type="button"
                 onClick={handleResetTiers}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#18262C] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#101A1F] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2B3820] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B2513] transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 {editorTargetScope === 'global'
@@ -2106,14 +2106,14 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
-                  className="rounded-lg border border-slate-200 dark:border-[#18262C] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#101A1F] transition-colors whitespace-nowrap"
+                  className="rounded-lg border border-slate-200 dark:border-[#2B3820] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1B2513] transition-colors whitespace-nowrap"
                 >
                   Cancelar
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveTiers}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] hover:bg-[#059669] px-4 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#7FA22B] hover:bg-[#62821F] px-4 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap"
                 >
                   <Save className="w-3.5 h-3.5" />
                   Salvar Alterações
@@ -2140,7 +2140,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 border-y border-slate-100 dark:border-[#18262C] py-4">
+          <div className="grid grid-cols-3 gap-4 border-y border-slate-100 dark:border-[#2B3820] py-4">
             <div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 Clientes Ativos
@@ -2172,7 +2172,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateModule('clients')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7FA22B] hover:bg-[#62821F] px-3.5 py-2 text-xs font-semibold text-white transition-colors shadow-xs"
               >
                 Gerenciar Clientes & Contratos
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2182,7 +2182,7 @@ export const HomeShowcaseModule: React.FC<HomeShowcaseModuleProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateModule('admin')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#18262C] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#101A1F] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#2B3820] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1B2513] transition-colors"
               >
                 Administração Geral
               </button>

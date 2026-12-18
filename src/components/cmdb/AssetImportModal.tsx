@@ -137,8 +137,8 @@ export function AssetImportModal({ existingAssets, clients, onClose, onImport }:
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Importar planilha de ativos">
       <button type="button" aria-label="Fechar" onClick={onClose} className="absolute inset-0 bg-slate-900/40 dark:bg-black/60" />
-      <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-[#18262C] dark:bg-[#0B1216]">
-        <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#18262C]">
+      <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-[#2B3820] dark:bg-[#141C0E]">
+        <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#2B3820]">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Importar planilha de ativos</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">CSV do Excel ou Google Planilhas. Ativos com a mesma tag são atualizados, os demais são criados.</p>
@@ -186,7 +186,7 @@ export function AssetImportModal({ existingAssets, clients, onClose, onImport }:
                 <button
                   type="button"
                   onClick={downloadTemplate}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#18262C] dark:text-slate-200 dark:hover:bg-white/5"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2B3820] dark:text-slate-200 dark:hover:bg-white/5"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Baixar modelo
@@ -200,7 +200,7 @@ export function AssetImportModal({ existingAssets, clients, onClose, onImport }:
               </div>
 
               {!parsed && !readError && (
-                <div className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-xs text-slate-500 dark:border-[#18262C] dark:text-slate-400">
+                <div className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-xs text-slate-500 dark:border-[#2B3820] dark:text-slate-400">
                   Colunas obrigatórias: <strong>Tag</strong> e <strong>Nome</strong>. As demais são opcionais: {ASSET_CSV_COLUMNS.slice(2).map((c) => c.header).join(', ')}. Datas em DD/MM/AAAA.
                 </div>
               )}
@@ -224,7 +224,7 @@ export function AssetImportModal({ existingAssets, clients, onClose, onImport }:
                   {parsed.unknownHeaders.length > 0 && (
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">Colunas ignoradas: {parsed.unknownHeaders.join(', ')}</p>
                   )}
-                  <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#18262C]">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#2B3820]">
                     <table className="w-full text-left text-[11px]">
                       <thead className="bg-slate-50 text-slate-500 dark:bg-white/[0.02] dark:text-slate-400">
                         <tr>
@@ -237,7 +237,7 @@ export function AssetImportModal({ existingAssets, clients, onClose, onImport }:
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-slate-700 dark:divide-[#18262C] dark:text-slate-200">
+                      <tbody className="divide-y divide-slate-100 text-slate-700 dark:divide-[#2B3820] dark:text-slate-200">
                         {rowsWithClientCheck.slice(0, 100).map((r) => {
                           const isUpdate = r.values['tag'] && existingTags.has(r.values['tag'].trim().toLowerCase());
                           return (
@@ -276,7 +276,7 @@ export function AssetImportModal({ existingAssets, clients, onClose, onImport }:
         </div>
 
         {!result && (
-          <footer className="flex items-center justify-end gap-2 border-t border-slate-200 px-5 py-3.5 dark:border-[#18262C]">
+          <footer className="flex items-center justify-end gap-2 border-t border-slate-200 px-5 py-3.5 dark:border-[#2B3820]">
             <button type="button" onClick={onClose} className="inline-flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5">
               Cancelar
             </button>

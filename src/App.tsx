@@ -40,6 +40,7 @@ import { TicketDetailPanel } from './components/TicketDetailPanel';
 import { UserAvatar } from './components/UserAvatar';
 import { CompanyLogoMark } from './components/CompanyLogo';
 import { ItsmProvider, useItsm } from './context/ItsmContext';
+import { NAV_PHOTOS } from './assets/nav';
 import type { AppModule } from './types/itsm';
 import { formatDateTimeBr, formatSecondsClock } from './utils/itil';
 import { evaluateAssetHealth } from './utils/monitoring';
@@ -395,7 +396,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
   };
 
   const renderNavContent = (isCollapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 text-slate-600 dark:bg-[#080E11] dark:border-[#18262C] dark:text-slate-300 select-none">
+    <div className="app-rail flex h-full flex-col justify-between border-r border-slate-200 text-slate-600 dark:border-[#2B3820] dark:text-slate-300 select-none">
       <div className="space-y-4 overflow-y-auto pb-3">
         {/* Marca Vértice + Logo da Empresa ao lado do Logo do Sistema */}
         <div className="px-3 pt-3 pb-1 shrink-0">
@@ -404,13 +405,13 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               isCollapsed
                 ? 'flex-col items-center gap-2 px-2 py-2.5'
                 : 'items-center justify-between gap-2 px-3 py-2.5'
-            } rounded-xl border border-slate-200 bg-slate-50 dark:border-[#18262C] dark:bg-[#0B1216]`}
+            } rounded-xl border border-slate-200 bg-slate-50 dark:border-[#2B3820] dark:bg-[#141C0E]`}
           >
             {isCollapsed ? (
               <div className="flex items-center justify-center gap-1">
                 <div
                   title="Vértice ITSM"
-                  className="w-5 h-5 rounded-md bg-gradient-to-br from-[#34D399] to-[#059669] flex items-center justify-center text-white font-display font-bold text-[10px] shrink-0"
+                  className="w-5 h-5 rounded-md bg-gradient-to-br from-[#A0C243] to-[#62821F] flex items-center justify-center text-white font-display font-bold text-[10px] shrink-0"
                 >
                   V
                 </div>
@@ -426,7 +427,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               </div>
             ) : (
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#34D399] to-[#059669] flex items-center justify-center text-white font-display font-bold text-sm shrink-0 shadow-[0_4px_12px_-4px_rgba(16,185,129,0.5)]">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#A0C243] to-[#62821F] flex items-center justify-center text-white font-display font-bold text-sm shrink-0 shadow-[0_4px_12px_-4px_rgba(127,162,43,0.5)]">
                   V
                 </div>
 
@@ -465,7 +466,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
               type="button"
               onClick={() => setSidebarCollapsed((c) => !c)}
               aria-label={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
-              className="hidden lg:inline-flex rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#101A1F] dark:hover:text-slate-100 transition-colors shrink-0"
+              className="hidden lg:inline-flex rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#1B2513] dark:hover:text-slate-100 transition-colors shrink-0"
             >
               {isCollapsed ? (
                 <PanelLeftOpen className="w-4 h-4" />
@@ -477,7 +478,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#101A1F] shrink-0"
+              className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#1B2513] shrink-0"
               aria-label="Fechar menu"
             >
               <X className="w-4 h-4" />
@@ -523,12 +524,12 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                         setActiveModule(item.id);
                         setMobileMenuOpen(false);
                       }}
-                      className={`group relative w-full flex items-center ${
-                        isCollapsed ? 'justify-center px-1.5' : 'justify-between px-3'
-                      } gap-3 rounded-lg py-2 text-[13px] transition-colors whitespace-nowrap ${
+                      className={`nav-item group relative w-full flex items-center ${
+                        isCollapsed ? 'justify-center px-1.5' : 'justify-between pl-2 pr-3'
+                      } gap-3 rounded-xl py-1.5 text-[13px] whitespace-nowrap ${
                         isActive
-                          ? 'bg-emerald-50 text-emerald-900 font-semibold dark:bg-white/[0.07] dark:text-white'
-                          : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-slate-100'
+                          ? 'nav-item--active text-emerald-900 font-semibold dark:text-white'
+                          : 'text-slate-600 font-medium hover:text-slate-900 dark:text-slate-300/80 dark:hover:text-white'
                       }`}
                     >
                       {isActive && (
@@ -538,11 +539,10 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                         />
                       )}
                       <span className="flex items-center gap-3 min-w-0">
-                        <Icon
-                          className={`w-[18px] h-[18px] shrink-0 ${
-                            isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'
-                          }`}
-                        />
+                        <span className="nav-photo" aria-hidden="true">
+                          <img src={NAV_PHOTOS[item.id]} alt="" loading="lazy" decoding="async" />
+                          <Icon className="nav-photo__icon" />
+                        </span>
                         {!isCollapsed && <span className="truncate">{item.label}</span>}
                       </span>
                       {!isCollapsed && count !== null && count > 0 && (
@@ -626,7 +626,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
         )}
 
         {canSwitchProfile && userSwitcherOpen && (
-          <div className="absolute bottom-32 left-2.5 right-2.5 z-50 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white dark:border-[#18262C] dark:bg-[#0B1216] p-2 shadow-2xl space-y-1">
+          <div className="absolute bottom-32 left-2.5 right-2.5 z-50 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white dark:border-[#2B3820] dark:bg-[#141C0E] p-2 shadow-2xl space-y-1">
             <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Alternar Sessão (Acesso Master)
             </div>
@@ -644,8 +644,8 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
                   }}
                   className={`w-full text-left rounded-lg px-2.5 py-2 text-xs transition-colors ${
                     isCurrent
-                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 dark:bg-[#10B981]/20 dark:text-white dark:border-emerald-400/45'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#101A1F]'
+                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 dark:bg-[#7FA22B]/20 dark:text-white dark:border-emerald-400/45'
+                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#1B2513]'
                   }`}
                 >
                   <div className="font-semibold truncate">{u.name}</div>
@@ -732,7 +732,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#EEF4F6] text-slate-900 dark:bg-[#060A0D] dark:text-slate-100">
+    <div className="app-shell min-h-screen flex bg-transparent text-slate-900 dark:text-slate-100">
       {/* Sidebar Desktop */}
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-200 ${
@@ -760,20 +760,20 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
       {/* Área Principal */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar Emerald Obsidian */}
-        <header className="sticky top-0 z-30 h-14 border-b border-slate-200/90 dark:border-[#18262C] bg-white/95 dark:bg-[#080E11]/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-14 border-b border-slate-200/90 dark:border-[#2B3820] app-topbar bg-white/75 dark:bg-[#10160A]/60 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Abrir navegação"
-              className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#101A1F]"
+              className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#1B2513]"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 truncate">
               <span className="hidden sm:inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                <span className="w-5 h-5 rounded-md bg-gradient-to-br from-[#34D399] to-[#059669] inline-flex items-center justify-center text-white font-display font-bold text-[10px]">
+                <span className="w-5 h-5 rounded-md bg-gradient-to-br from-[#A0C243] to-[#62821F] inline-flex items-center justify-center text-white font-display font-bold text-[10px]">
                   V
                 </span>
                 Vértice ITSM
@@ -960,7 +960,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
             <button
               type="button"
               onClick={() => setNewTicketOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] hover:bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 shadow-[0_4px_14px_-4px_rgba(16,185,129,0.55)]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7FA22B] hover:bg-[#62821F] px-3.5 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 shadow-[0_4px_14px_-4px_rgba(127,162,43,0.55)]"
             >
               <Plus className="w-3.5 h-3.5" />
               Novo Chamado
@@ -969,7 +969,7 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
         </header>
 
         {/* Conteúdo Principal */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto space-y-6">
+        <main className="app-main flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto space-y-6">
           <div className="border-b border-slate-200/90 dark:border-slate-800/90 pb-4 flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0 max-w-3xl">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
@@ -1297,9 +1297,9 @@ function AuthGate({
 
   if (authStatus === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#EEF4F6] dark:bg-[#060A0D] text-slate-700 dark:text-slate-200">
+      <div className="min-h-screen flex items-center justify-center bg-[#F2F4EA] dark:bg-[#0B0F07] text-slate-700 dark:text-slate-200">
         <div className="flex items-center gap-3 text-sm font-medium">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#34D399] to-[#059669] flex items-center justify-center text-white font-display font-bold text-sm">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#A0C243] to-[#62821F] flex items-center justify-center text-white font-display font-bold text-sm">
             V
           </div>
           <span>Validando sessão corporativa...</span>

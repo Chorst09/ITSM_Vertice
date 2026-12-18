@@ -1011,13 +1011,13 @@ export function TicketsModule({
                   Comparativo por faixa de SLA ou prioridade
                 </p>
               </div>
-              <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#080E11] p-0.5 shrink-0">
+              <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#2B3820] bg-slate-50 dark:bg-[#10160A] p-0.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setSlaChartTab('status')}
                   className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
                     slaChartTab === 'status'
-                      ? 'bg-[#10B981] text-white'
+                      ? 'bg-[#7FA22B] text-white'
                       : 'text-slate-500 dark:text-slate-300'
                   }`}
                 >
@@ -1028,7 +1028,7 @@ export function TicketsModule({
                   onClick={() => setSlaChartTab('priority')}
                   className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
                     slaChartTab === 'priority'
-                      ? 'bg-[#10B981] text-white'
+                      ? 'bg-[#7FA22B] text-white'
                       : 'text-slate-500 dark:text-slate-300'
                   }`}
                 >
