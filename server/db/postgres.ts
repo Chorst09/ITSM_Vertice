@@ -452,3 +452,23 @@ export async function isAuditTrailEmpty(): Promise<boolean> {
   const r = await requirePool().query('SELECT 1 FROM audit_trail LIMIT 1');
   return r.rows.length === 0;
 }
+
+// ---------------------------------------------------------------------------
+// Configuração dos canais de alerta (valores sensíveis já chegam cifrados)
+// ---------------------------------------------------------------------------
+
+export async function loadAlertChannelsConfigFromPostgres<T>(): Promise<T | null> {
+  const r = await requirePool().query<{ value: unknown }>(
+    "SELECT value FROM auth_meta WHERE key = 'alertChannelsConfig'"
+  );
+  const value = r.rows[0]?.value;
+  return value && typeof value === 'object' ? (value as T) : null;
+}
+
+export async function saveAlertChannelsConfigToPostgres(config: unknown): Promise<void> {
+  await requirePool().query(
+    `INSERT INTO auth_meta (key, value) VALUES ('alertChannelsConfig', $1::jsonb)
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    [JSON.stringify(config)]
+  );
+}

@@ -10,6 +10,7 @@ import type {
   Ticket,
 } from '../src/types/itsm.ts';
 import { computeSlaDates } from '../src/utils/itil.ts';
+import { getChannelSetting, isChannelSettingKey } from './alertChannelConfig.ts';
 import {
   isBlockedTargetHost,
   isPrivateOrReservedIp,
@@ -52,7 +53,7 @@ export function getIntegrationSecretReadiness(
       if (clean) result[clean] = false;
       continue;
     }
-    const val = process.env[clean];
+    const val = isChannelSettingKey(clean) ? getChannelSetting(clean) : process.env[clean];
     result[clean] = typeof val === 'string' && val.trim().length > 0;
   }
   return result;
@@ -113,10 +114,12 @@ export async function runConnectorHealthCheck(
   const startedAt = performance.now();
 
   const safeEnvKey = isSafeIntegrationSecretEnvKey(connector.secretEnvKey);
+  const secretKey = connector.secretEnvKey.trim();
+  const secretValue = isChannelSettingKey(secretKey)
+    ? getChannelSetting(secretKey)
+    : process.env[secretKey];
   const secretConfigured =
-    safeEnvKey &&
-    typeof process.env[connector.secretEnvKey.trim()] === 'string' &&
-    process.env[connector.secretEnvKey.trim()]!.trim().length > 0;
+    safeEnvKey && typeof secretValue === 'string' && secretValue.trim().length > 0;
 
   const urlCheck = validateIntegrationApiUrl(connector.baseApiUrl);
   if (!urlCheck.ok || !urlCheck.parsedUrl) {

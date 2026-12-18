@@ -14,6 +14,7 @@ import {
   Phone,
   RefreshCw,
   Send,
+  Settings2,
   ShieldCheck,
   Terminal,
   Users,
@@ -26,6 +27,23 @@ import { useMicrosoftOAuth } from '../hooks/useMicrosoftOAuth';
 import type { AlertDeliveryProvider, EmailAlertRule } from '../types/itsm';
 import { formatDateTimeBr } from '../utils/itil';
 import { MicrosoftAlertModal } from './MicrosoftAlertModal';
+import {
+  AlertChannelConfigModal,
+  type AlertChannelGroup,
+} from './AlertChannelConfigModal';
+
+function ConfigureButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#101A1F]"
+    >
+      <Settings2 className="w-3 h-3" />
+      Configurar
+    </button>
+  );
+}
 
 const PROVIDER_SHORT_OPTIONS: Array<{
   key: keyof NonNullable<EmailAlertRule['channels']>;
@@ -45,7 +63,11 @@ export function EmailAlertsSection() {
     triggerInboundEmailWebhook,
     triggerChatOpsCommand,
     toggleChatOpsConnector,
+    activeUser,
   } = useItsm();
+  const canConfigureChannels =
+    activeUser.role === 'master' || activeUser.role === 'admin';
+  const [configGroup, setConfigGroup] = useState<AlertChannelGroup | null>(null);
   const {
     status,
     loading,
@@ -180,6 +202,7 @@ export function EmailAlertsSection() {
                     </p>
                   </div>
                 </div>
+                <div className="flex flex-col items-end gap-2">
                 <span
                   className={`text-[11px] font-semibold whitespace-nowrap ${
                     status.connected || channelReadiness?.microsoftTeamsConfigured
@@ -191,8 +214,12 @@ export function EmailAlertsSection() {
                     ? 'Outlook Ativo'
                     : channelReadiness?.microsoftTeamsConfigured
                       ? 'Teams Webhook Ativo'
-                      : 'Aguardando .env'}
+                      : 'Não configurado'}
                 </span>
+                {canConfigureChannels && (
+                  <ConfigureButton onClick={() => setConfigGroup('microsoft')} />
+                )}
+                </div>
               </div>
 
               {error && (
@@ -217,14 +244,11 @@ export function EmailAlertsSection() {
                   >
                     {channelReadiness?.microsoftTeamsConfigured
                       ? 'Configurado'
-                      : 'Preparado (.env)'}
+                      : 'Pendente'}
                   </span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400">
-                  Variável:{' '}
-                  <code className="font-mono text-slate-700 dark:text-slate-300">
-                    MICROSOFT_TEAMS_WEBHOOK_URL
-                  </code>
+                  Adaptive Cards via Workflows do Teams (substitui os conectores do Office 365).
                 </p>
               </div>
 
@@ -253,7 +277,7 @@ export function EmailAlertsSection() {
                       ? 'Verificando OAuth Microsoft...'
                       : status.configured
                         ? 'OAuth configurado. Conecte para enviar também via Outlook 365.'
-                        : 'Configure MICROSOFT_CLIENT_ID e MICROSOFT_CLIENT_SECRET para habilitar Outlook OAuth.'}
+                        : 'Clique em Configurar e informe o Client ID e o Client Secret do aplicativo para habilitar o Outlook.'}
                   </div>
                   <button
                     type="button"
@@ -312,6 +336,7 @@ export function EmailAlertsSection() {
                     </p>
                   </div>
                 </div>
+                <div className="flex flex-col items-end gap-2">
                 <span
                   className={`text-[11px] font-semibold whitespace-nowrap ${
                     channelReadiness?.googleChatConfigured
@@ -321,8 +346,12 @@ export function EmailAlertsSection() {
                 >
                   {channelReadiness?.googleChatConfigured
                     ? 'Webhook Ativo'
-                    : 'Aguardando .env'}
+                    : 'Não configurado'}
                 </span>
+                {canConfigureChannels && (
+                  <ConfigureButton onClick={() => setConfigGroup('googleChat')} />
+                )}
+                </div>
               </div>
 
               <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-3 space-y-1.5 text-[11px]">
@@ -339,14 +368,11 @@ export function EmailAlertsSection() {
                   >
                     {channelReadiness?.googleChatConfigured
                       ? 'Configurado'
-                      : 'Preparado (.env)'}
+                      : 'Pendente'}
                   </span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400">
-                  Variável:{' '}
-                  <code className="font-mono text-slate-700 dark:text-slate-300">
-                    GOOGLE_CHAT_WEBHOOK_URL
-                  </code>
+                  Cada chamado vira uma conversa no Espaço; novas interações chegam como respostas.
                 </p>
               </div>
 
@@ -387,10 +413,11 @@ export function EmailAlertsSection() {
                       WhatsApp Business
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Meta Cloud API v21.0 ou Gateway Corporativo
+                      Meta Cloud API (com modelos aprovados) ou Gateway Corporativo
                     </p>
                   </div>
                 </div>
+                <div className="flex flex-col items-end gap-2">
                 <span
                   className={`text-[11px] font-semibold whitespace-nowrap ${
                     channelReadiness?.whatsappCloudConfigured ||
@@ -403,8 +430,12 @@ export function EmailAlertsSection() {
                     ? 'Cloud API Ativa'
                     : channelReadiness?.whatsappGatewayConfigured
                       ? 'Gateway Ativo'
-                      : 'Aguardando .env'}
+                      : 'Não configurado'}
                 </span>
+                {canConfigureChannels && (
+                  <ConfigureButton onClick={() => setConfigGroup('whatsapp')} />
+                )}
+                </div>
               </div>
 
               <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-3 space-y-1.5 text-[11px]">
@@ -421,18 +452,11 @@ export function EmailAlertsSection() {
                   >
                     {channelReadiness?.whatsappCloudConfigured
                       ? 'Configurado'
-                      : 'Preparado (.env)'}
+                      : 'Pendente'}
                   </span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400">
-                  Credenciais:{' '}
-                  <code className="font-mono text-slate-700 dark:text-slate-300">
-                    WHATSAPP_ACCESS_TOKEN
-                  </code>{' '}
-                  +{' '}
-                  <code className="font-mono text-slate-700 dark:text-slate-300">
-                    WHATSAPP_PHONE_NUMBER_ID
-                  </code>
+                  Access Token + Phone Number ID. Use um modelo aprovado para avisar contatos fora da janela de 24h.
                 </p>
               </div>
 
@@ -448,7 +472,7 @@ export function EmailAlertsSection() {
           </div>
 
           <div className="px-5 py-3 border-t border-slate-100 dark:border-[#18262C] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Alternativa: WHATSAPP_GATEWAY_WEBHOOK_URL</span>
+            <span>Alternativa: gateway corporativo (Z-API, Twilio, Evolution)</span>
             <Phone className="w-3.5 h-3.5 text-emerald-500" />
           </div>
         </section>
@@ -911,6 +935,16 @@ export function EmailAlertsSection() {
         </div>
       </section>
 
+      <AlertChannelConfigModal
+        open={configGroup !== null}
+        group={configGroup ?? 'microsoft'}
+        defaultEmail={status.userEmail || activeUser.email}
+        onClose={() => setConfigGroup(null)}
+        onSaved={(channels) => {
+          if (channels) setChannelReadiness(channels);
+          void refreshStatus();
+        }}
+      />
       <MicrosoftAlertModal
         open={modalOpen}
         ticket={selectedTicket}

@@ -1,5 +1,6 @@
 import { escapeHtml } from './oauthHelpers.ts';
 import { validateIntegrationApiUrl } from './integrations.ts';
+import { getChannelSetting } from './alertChannelConfig.ts';
 import type {
   AlertDeliveryProvider,
   EmailAlertEventType,
@@ -9,6 +10,48 @@ import type {
 } from '../src/types/itsm.ts';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export const DEFAULT_WHATSAPP_API_VERSION = 'v23.0';
+export const WHATSAPP_API_VERSION_REGEX = /^v\d{2}\.\d$/;
+export const WHATSAPP_PHONE_ID_REGEX = /^[a-zA-Z0-9_-]{4,64}$/;
+
+/** Dados do chamado usados para montar os alertas. */
+export type AlertTicketInfo = Pick<Ticket, 'code' | 'priority' | 'title' | 'channel'>;
+
+function setting(key: string): string | undefined {
+  return getChannelSetting(key);
+}
+
+/** Lê um trecho do corpo de erro para mostrar ao operador (sem expor tokens). */
+async function readErrorDetail(resp: Response): Promise<string> {
+  try {
+    const text = (await resp.text()).slice(0, 2000);
+    try {
+      const json = JSON.parse(text) as {
+        error?: { message?: string; code?: number | string; error_user_msg?: string } | string;
+        message?: string;
+      };
+      if (typeof json.error === 'string') return json.error.slice(0, 200);
+      const msg = json.error?.error_user_msg || json.error?.message || json.message;
+      if (msg) {
+        const code = json.error && typeof json.error === 'object' && json.error.code;
+        return `${code ? `[${code}] ` : ''}${msg}`.slice(0, 200);
+      }
+    } catch {
+      // não é JSON
+    }
+    return text.replace(/\s+/g, ' ').trim().slice(0, 160);
+  } catch {
+    return '';
+  }
+}
+
+function priorityColor(priority: string): 'Attention' | 'Warning' | 'Good' | 'Accent' {
+  if (priority === 'P1') return 'Attention';
+  if (priority === 'P2') return 'Warning';
+  if (priority === 'P3') return 'Accent';
+  return 'Good';
+}
 
 export interface AlertChannelsStatus {
   microsoftOAuthConfigured: boolean;
@@ -55,23 +98,20 @@ export function getAlertChannelsStatus(
   microsoftSessionActive: boolean
 ): AlertChannelsStatus {
   const msConfigured = Boolean(
-    process.env['MICROSOFT_CLIENT_ID']?.trim() &&
-      process.env['MICROSOFT_CLIENT_SECRET']?.trim()
+    setting('MICROSOFT_CLIENT_ID') && setting('MICROSOFT_CLIENT_SECRET')
   );
-  const teamsCheck = validateWebhookEnvUrl(
-    process.env['MICROSOFT_TEAMS_WEBHOOK_URL']
-  );
+  const teamsCheck = validateWebhookEnvUrl(setting('MICROSOFT_TEAMS_WEBHOOK_URL'));
   const gchatCheck = validateWebhookEnvUrl(
-    process.env['GOOGLE_CHAT_WEBHOOK_URL'],
+    setting('GOOGLE_CHAT_WEBHOOK_URL'),
     'chat.googleapis.com'
   );
+  const waPhoneId = setting('WHATSAPP_PHONE_NUMBER_ID');
   const waCloud = Boolean(
-    process.env['WHATSAPP_ACCESS_TOKEN']?.trim() &&
-      process.env['WHATSAPP_PHONE_NUMBER_ID']?.trim()
+    setting('WHATSAPP_ACCESS_TOKEN') &&
+      waPhoneId &&
+      WHATSAPP_PHONE_ID_REGEX.test(waPhoneId)
   );
-  const waGw = validateWebhookEnvUrl(
-    process.env['WHATSAPP_GATEWAY_WEBHOOK_URL']
-  );
+  const waGw = validateWebhookEnvUrl(setting('WHATSAPP_GATEWAY_WEBHOOK_URL'));
 
   return {
     microsoftOAuthConfigured: msConfigured,
@@ -92,121 +132,166 @@ interface ChannelDeliveryOutcome {
 }
 
 export async function deliverMicrosoftTeamsAlert(params: {
-  ticket: Ticket;
+  ticket: AlertTicketInfo;
   actorName: string;
   eventLabel: string;
   message: string;
 }): Promise<ChannelDeliveryOutcome> {
-  const webhookCheck = validateWebhookEnvUrl(
-    process.env['MICROSOFT_TEAMS_WEBHOOK_URL']
-  );
+  const recipient = 'Canal do Teams (Webhook)';
+  const webhookCheck = validateWebhookEnvUrl(setting('MICROSOFT_TEAMS_WEBHOOK_URL'));
   if (!webhookCheck.ok || !webhookCheck.url) {
     return {
       provider: 'Microsoft Teams',
-      recipient: 'Canal NOC (Teams Webhook)',
+      recipient,
       status: 'simulated',
       detail:
-        'Canal preparado — defina MICROSOFT_TEAMS_WEBHOOK_URL nas variáveis do servidor para envio real ao Teams.',
+        'Canal preparado: clique em "Configurar" no card Microsoft e informe a URL do Webhook do Teams.',
     };
   }
+
+  // Adaptive Card no formato "message + attachments": aceito pelos webhooks
+  // do Workflows (Power Automate), que substituíram os conectores do Office 365.
+  const card = {
+    type: 'message',
+    attachments: [
+      {
+        contentType: 'application/vnd.microsoft.card.adaptive',
+        contentUrl: null,
+        content: {
+          $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
+          type: 'AdaptiveCard',
+          version: '1.4',
+          msteams: { width: 'Full' },
+          body: [
+            {
+              type: 'TextBlock',
+              text: `Vértice ITSM · ${params.eventLabel}`,
+              size: 'Small',
+              weight: 'Bolder',
+              color: priorityColor(params.ticket.priority),
+              wrap: true,
+            },
+            {
+              type: 'TextBlock',
+              text: `${params.ticket.code} · ${params.ticket.title}`,
+              size: 'Medium',
+              weight: 'Bolder',
+              wrap: true,
+            },
+            {
+              type: 'FactSet',
+              facts: [
+                { title: 'Prioridade', value: params.ticket.priority },
+                { title: 'Interação por', value: params.actorName },
+                { title: 'Canal', value: String(params.ticket.channel || '-') },
+              ],
+            },
+            {
+              type: 'TextBlock',
+              text: params.message.slice(0, 1200),
+              wrap: true,
+            },
+          ],
+        },
+      },
+    ],
+  };
 
   try {
     const resp = await fetch(webhookCheck.url, {
       method: 'POST',
       redirect: 'manual',
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(4000),
-      body: JSON.stringify({
-        '@type': 'MessageCard',
-        '@context': 'https://schema.org/extensions',
-        themeColor: params.ticket.priority === 'P1' ? 'EF4444' : '10B981',
-        summary: `[${params.ticket.priority}] ${params.ticket.code} — ${params.eventLabel}`,
-        sections: [
-          {
-            activityTitle: `Vértice ITSM · ${params.eventLabel}`,
-            activitySubtitle: `${params.ticket.code} (${params.ticket.priority}) · ${params.ticket.title}`,
-            facts: [
-              { name: 'Autor da interação', value: params.actorName },
-              { name: 'Canal', value: params.ticket.channel },
-            ],
-            text: params.message.slice(0, 1200),
-            markdown: false,
-          },
-        ],
-      }),
+      signal: AbortSignal.timeout(6000),
+      body: JSON.stringify(card),
     });
     if (!resp.ok) {
+      const extra = await readErrorDetail(resp);
       return {
         provider: 'Microsoft Teams',
-        recipient: 'Canal NOC (Teams Webhook)',
+        recipient,
         status: 'error',
-        detail: `Webhook Teams retornou HTTP ${resp.status}.`,
+        detail: `Webhook do Teams retornou HTTP ${resp.status}${extra ? `: ${extra}` : ''}.`,
       };
     }
     return {
       provider: 'Microsoft Teams',
-      recipient: 'Canal NOC (Teams Webhook)',
+      recipient,
       status: 'sent',
-      detail: 'Card entregue ao canal Microsoft Teams.',
+      detail: 'Card entregue ao canal do Microsoft Teams.',
     };
   } catch {
     return {
       provider: 'Microsoft Teams',
-      recipient: 'Canal NOC (Teams Webhook)',
+      recipient,
       status: 'error',
-      detail: 'Timeout ou falha de conexão com webhook Microsoft Teams.',
+      detail: 'Timeout ou falha de conexão com o webhook do Microsoft Teams.',
     };
   }
 }
 
 export async function deliverGoogleChatAlert(params: {
-  ticket: Ticket;
+  ticket: AlertTicketInfo;
   actorName: string;
   eventLabel: string;
   message: string;
 }): Promise<ChannelDeliveryOutcome> {
+  const recipient = 'Espaço do Google Chat (Webhook)';
   const webhookCheck = validateWebhookEnvUrl(
-    process.env['GOOGLE_CHAT_WEBHOOK_URL'],
+    setting('GOOGLE_CHAT_WEBHOOK_URL'),
     'chat.googleapis.com'
   );
   if (!webhookCheck.ok || !webhookCheck.url) {
     return {
       provider: 'Google Chat',
-      recipient: 'Espaço Google Chat (Webhook)',
+      recipient,
       status: 'simulated',
       detail:
-        'Canal preparado — defina GOOGLE_CHAT_WEBHOOK_URL no servidor (Gmail permanece desativado).',
+        'Canal preparado: clique em "Configurar" no card Google Chat e informe a URL do webhook do Espaço.',
     };
   }
 
+  // Agrupa os alertas do mesmo chamado em uma única conversa do Espaço.
+  const threadPerTicket = setting('GOOGLE_CHAT_THREAD_PER_TICKET') !== 'false';
+  const url = new URL(webhookCheck.url);
+  if (threadPerTicket) {
+    url.searchParams.set('messageReplyOption', 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD');
+  }
+
   try {
-    const resp = await fetch(webhookCheck.url, {
+    const resp = await fetch(url.toString(), {
       method: 'POST',
       redirect: 'manual',
       headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(6000),
       body: JSON.stringify({
         text: `*[Vértice ITSM · ${params.ticket.priority}]* ${params.ticket.code} — ${params.eventLabel}\n*Chamado:* ${params.ticket.title}\n*Interação por:* ${params.actorName}\n${params.message.slice(0, 1200)}`,
+        ...(threadPerTicket
+          ? { thread: { threadKey: `vertice-${params.ticket.code}`.slice(0, 120) } }
+          : {}),
       }),
     });
     if (!resp.ok) {
+      const extra = await readErrorDetail(resp);
       return {
         provider: 'Google Chat',
-        recipient: 'Espaço Google Chat (Webhook)',
+        recipient,
         status: 'error',
-        detail: `Google Chat Webhook retornou HTTP ${resp.status}.`,
+        detail: `Google Chat retornou HTTP ${resp.status}${extra ? `: ${extra}` : ''}.`,
       };
     }
     return {
       provider: 'Google Chat',
-      recipient: 'Espaço Google Chat (Webhook)',
+      recipient,
       status: 'sent',
-      detail: 'Mensagem entregue ao Espaço Google Chat.',
+      detail: threadPerTicket
+        ? `Mensagem entregue no Espaço do Google Chat (conversa do ${params.ticket.code}).`
+        : 'Mensagem entregue no Espaço do Google Chat.',
     };
   } catch {
     return {
       provider: 'Google Chat',
-      recipient: 'Espaço Google Chat (Webhook)',
+      recipient,
       status: 'error',
       detail: 'Falha de rede ao enviar alerta ao Google Chat.',
     };
@@ -215,7 +300,7 @@ export async function deliverGoogleChatAlert(params: {
 
 export async function deliverWhatsAppAlert(params: {
   toPhone: string;
-  ticket: Ticket;
+  ticket: AlertTicketInfo;
   actorName: string;
   eventLabel: string;
   message: string;
@@ -230,12 +315,18 @@ export async function deliverWhatsAppAlert(params: {
         'Número WhatsApp inválido. Informe DDI + DDD + número (10 a 15 dígitos, ex: +5511998004400).',
     };
   }
+  const recipient = `+${normalizedPhone}`;
 
-  const waToken = process.env['WHATSAPP_ACCESS_TOKEN']?.trim();
-  const waPhoneId = process.env['WHATSAPP_PHONE_NUMBER_ID']?.trim();
-  const waGateway = validateWebhookEnvUrl(
-    process.env['WHATSAPP_GATEWAY_WEBHOOK_URL']
-  );
+  const waToken = setting('WHATSAPP_ACCESS_TOKEN');
+  const waPhoneId = setting('WHATSAPP_PHONE_NUMBER_ID');
+  const rawVersion = setting('WHATSAPP_API_VERSION') || DEFAULT_WHATSAPP_API_VERSION;
+  const waVersion = WHATSAPP_API_VERSION_REGEX.test(rawVersion)
+    ? rawVersion
+    : DEFAULT_WHATSAPP_API_VERSION;
+  const templateName = setting('WHATSAPP_TEMPLATE_NAME');
+  const templateLanguage = setting('WHATSAPP_TEMPLATE_LANGUAGE') || 'pt_BR';
+  const waGateway = validateWebhookEnvUrl(setting('WHATSAPP_GATEWAY_WEBHOOK_URL'));
+  const gatewayToken = setting('WHATSAPP_GATEWAY_TOKEN');
 
   const formattedBody = [
     `*Vértice ITSM · ${params.eventLabel}*`,
@@ -246,10 +337,38 @@ export async function deliverWhatsAppAlert(params: {
     params.message.slice(0, 1000),
   ].join('\n');
 
-  if (waToken && waPhoneId && /^[a-zA-Z0-9_-]{4,64}$/.test(waPhoneId)) {
+  if (waToken && waPhoneId && WHATSAPP_PHONE_ID_REGEX.test(waPhoneId)) {
+    // Fora da janela de 24h a Meta só aceita modelos aprovados; com um modelo
+    // configurado, ele é usado sempre (entrega garantida).
+    const oneLine = (v: string, max: number) =>
+      v.replace(/[\n\t]+/g, ' ').replace(/ {4,}/g, '   ').trim().slice(0, max) || '-';
+    const messagePayload = templateName
+      ? {
+          type: 'template',
+          template: {
+            name: templateName,
+            language: { code: templateLanguage },
+            components: [
+              {
+                type: 'body',
+                parameters: [
+                  { type: 'text', text: oneLine(`${params.ticket.code} (${params.ticket.priority})`, 60) },
+                  { type: 'text', text: oneLine(params.eventLabel, 120) },
+                  { type: 'text', text: oneLine(params.ticket.title, 200) },
+                  { type: 'text', text: oneLine(params.message, 700) },
+                ],
+              },
+            ],
+          },
+        }
+      : {
+          type: 'text',
+          text: { preview_url: false, body: formattedBody },
+        };
+
     try {
       const resp = await fetch(
-        `https://graph.facebook.com/v21.0/${encodeURIComponent(waPhoneId)}/messages`,
+        `https://graph.facebook.com/${waVersion}/${encodeURIComponent(waPhoneId)}/messages`,
         {
           method: 'POST',
           redirect: 'manual',
@@ -257,37 +376,40 @@ export async function deliverWhatsAppAlert(params: {
             Authorization: `Bearer ${waToken}`,
             'Content-Type': 'application/json',
           },
-          signal: AbortSignal.timeout(4500),
+          signal: AbortSignal.timeout(6000),
           body: JSON.stringify({
             messaging_product: 'whatsapp',
             recipient_type: 'individual',
             to: normalizedPhone,
-            type: 'text',
-            text: {
-              preview_url: false,
-              body: formattedBody,
-            },
+            ...messagePayload,
           }),
         }
       );
       if (!resp.ok) {
+        const extra = await readErrorDetail(resp);
+        const hint =
+          !templateName && /131047|24 hours|re-engagement/i.test(extra)
+            ? ' Fora da janela de 24h: configure um modelo aprovado.'
+            : '';
         return {
           provider: 'WhatsApp Business',
-          recipient: `+${normalizedPhone}`,
+          recipient,
           status: 'error',
-          detail: `WhatsApp Cloud API retornou HTTP ${resp.status}.`,
+          detail: `WhatsApp Cloud API retornou HTTP ${resp.status}${extra ? `: ${extra}` : ''}.${hint}`,
         };
       }
       return {
         provider: 'WhatsApp Business',
-        recipient: `+${normalizedPhone}`,
+        recipient,
         status: 'sent',
-        detail: 'Mensagem enviada via WhatsApp Business Cloud API.',
+        detail: templateName
+          ? `Modelo "${templateName}" enviado via WhatsApp Cloud API.`
+          : 'Mensagem enviada via WhatsApp Cloud API.',
       };
     } catch {
       return {
         provider: 'WhatsApp Business',
-        recipient: `+${normalizedPhone}`,
+        recipient,
         status: 'error',
         detail: 'Timeout/erro de comunicação com WhatsApp Cloud API.',
       };
@@ -299,8 +421,11 @@ export async function deliverWhatsAppAlert(params: {
       const resp = await fetch(waGateway.url, {
         method: 'POST',
         redirect: 'manual',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(4000),
+        headers: {
+          'Content-Type': 'application/json',
+          ...(gatewayToken ? { Authorization: `Bearer ${gatewayToken}` } : {}),
+        },
+        signal: AbortSignal.timeout(6000),
         body: JSON.stringify({
           to: normalizedPhone,
           ticketCode: params.ticket.code,
@@ -310,23 +435,24 @@ export async function deliverWhatsAppAlert(params: {
         }),
       });
       if (!resp.ok) {
+        const extra = await readErrorDetail(resp);
         return {
           provider: 'WhatsApp Business',
-          recipient: `+${normalizedPhone}`,
+          recipient,
           status: 'error',
-          detail: `Gateway WhatsApp retornou HTTP ${resp.status}.`,
+          detail: `Gateway WhatsApp retornou HTTP ${resp.status}${extra ? `: ${extra}` : ''}.`,
         };
       }
       return {
         provider: 'WhatsApp Business',
-        recipient: `+${normalizedPhone}`,
+        recipient,
         status: 'sent',
         detail: 'Mensagem entregue via Gateway WhatsApp configurado.',
       };
     } catch {
       return {
         provider: 'WhatsApp Business',
-        recipient: `+${normalizedPhone}`,
+        recipient,
         status: 'error',
         detail: 'Erro ao chamar Gateway WhatsApp configurado.',
       };
@@ -335,10 +461,10 @@ export async function deliverWhatsAppAlert(params: {
 
   return {
     provider: 'WhatsApp Business',
-    recipient: `+${normalizedPhone}`,
+    recipient,
     status: 'simulated',
     detail:
-      'Canal preparado — configure WHATSAPP_ACCESS_TOKEN e WHATSAPP_PHONE_NUMBER_ID no servidor para entrega real.',
+      'Canal preparado: clique em "Configurar" no card WhatsApp e informe o Access Token e o Phone Number ID.',
   };
 }
 
@@ -347,7 +473,7 @@ export async function deliverMicrosoft365EmailAlert(params: {
   senderName?: string;
   senderEmail?: string;
   toEmail: string;
-  ticket: Ticket;
+  ticket: AlertTicketInfo;
   eventLabel: string;
   message: string;
 }): Promise<ChannelDeliveryOutcome> {
