@@ -201,6 +201,92 @@ describe('Autenticação, RBAC Multi-Perfil e Hierarquia Matriz/Filiais', () => 
     expect(merged.users.some((u) => u.id === 'usr-fake-master')).toBe(false);
   });
 
+  it('mostra a cada usuário vinculado a uma empresa apenas os chamados, avisos e publicações dela', () => {
+    const seed = createInitialSeedState();
+    const otherTicket = seed.tickets.find((t) => t.clientId === 'cli-vidaplus')!;
+    expect(otherTicket).toBeDefined();
+    const requester = seed.users.find(
+      (u) => u.role === 'requester' && u.clientId === 'cli-bandeirantes'
+    )!;
+    // Mesmo que conste como solicitante de um chamado de outra empresa, não o vê
+    const state = {
+      ...seed,
+      tickets: seed.tickets.map((t) =>
+        t.id === otherTicket.id ? { ...t, requesterId: requester.id } : t
+      ),
+      notifications: [
+        { id: 'n-geral', title: 'Aviso geral', message: 'x', module: 'tickets' as const, createdAt: new Date().toISOString(), read: false },
+        { id: 'n-outro', title: 'Outro cliente', message: 'x', module: 'tickets' as const, entityId: otherTicket.id, createdAt: new Date().toISOString(), read: false },
+      ],
+    } as typeof seed;
+
+    const tenantAgent = {
+      ...seed.users.find((u) => u.role === 'agent')!,
+      id: 'usr-tec-bandeirantes',
+      clientId: 'cli-bandeirantes',
+    };
+    const globalAgent = seed.users.find((u) => u.role === 'agent' && !u.clientId)!;
+    const withAgent = { ...state, users: [...state.users, tenantAgent] };
+
+    for (const user of [requester, tenantAgent]) {
+      const scoped = scopeWorkspaceForUser(withAgent, user);
+      expect(scoped.tickets.length).toBeGreaterThan(0);
+      expect(
+        scoped.tickets.every((t) => t.clientId.startsWith('cli-bandeirantes'))
+      ).toBe(true);
+      expect(scoped.notifications.map((n) => n.id)).not.toContain('n-outro');
+      expect(scoped.notifications.map((n) => n.id)).not.toContain('n-geral');
+      expect(
+        scoped.feedPosts.every((p) => {
+          const author = withAgent.users.find((u) => u.id === p.authorId);
+          return p.authorId === user.id || author?.clientId?.startsWith('cli-bandeirantes');
+        })
+      ).toBe(true);
+    }
+
+    // Equipe interna (técnico sem empresa) continua vendo todas as empresas
+    const internal = scopeWorkspaceForUser(withAgent, globalAgent);
+    expect(internal.tickets.length).toBe(withAgent.tickets.length);
+  });
+
+  it('impede que o admin da empresa mova usuários para outra empresa ou crie técnico sem empresa', () => {
+    const seed = createInitialSeedState();
+    const adminBandeirantes = seed.users.find(
+      (u) => u.role === 'admin' && u.clientId === 'cli-bandeirantes'
+    )!;
+    const target = seed.users.find(
+      (u) => u.role === 'requester' && u.clientId === 'cli-bandeirantes'
+    )!;
+    const incoming = {
+      ...seed,
+      users: [
+        ...seed.users.map((u) =>
+          u.id === target.id ? { ...u, role: 'agent' as const, clientId: null } : u
+        ),
+        {
+          id: 'usr-novo-global',
+          name: 'Técnico sem empresa',
+          email: 'x@bandeiranteslog.com.br',
+          department: 'TI',
+          jobTitle: 'Técnico',
+          role: 'agent' as const,
+          clientId: 'cli-vidaplus',
+        },
+      ],
+    };
+    const merged = mergeScopedWorkspaceUpdate(seed, incoming, adminBandeirantes);
+    expect(merged.users.find((u) => u.id === target.id)?.clientId).toBe(
+      'cli-bandeirantes'
+    );
+    const created = merged.users.find((u) => u.id === 'usr-novo-global');
+    expect(created === undefined || created.clientId === 'cli-bandeirantes').toBe(true);
+    expect(
+      merged.users
+        .filter((u) => u.role !== 'master')
+        .every((u) => u.clientId || !seed.users.some((s) => s.id === u.id && s.clientId))
+    ).toBe(true);
+  });
+
   it('permite que o cliente poste comentário público nos chamados da sua empresa, mas impede alteração de estágio, prioridade ou nota interna', () => {
     const seed = createInitialSeedState();
     const clientUser = seed.users.find((u) => u.id === 'usr-cliente-teste')!;

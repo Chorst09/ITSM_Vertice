@@ -28,6 +28,8 @@ export interface RealtimeAuthCallbacks {
   authenticateUpgrade: (req: http.IncomingMessage) => UserProfile | null;
   authenticateToken: (token: string) => UserProfile | null;
   canAccessTicket?: (userId: string, ticketId: string) => boolean;
+  /** Usuários que enxergam todas as empresas (recebem o texto dos resumos). */
+  unrestrictedUserIds?: () => Set<string>;
 }
 
 const AUTH_HANDSHAKE_TIMEOUT_MS = 5000;
@@ -229,8 +231,19 @@ export class RealtimeHub {
 
   public broadcast(payload: Record<string, unknown>): void {
     const serialized = JSON.stringify(payload);
+    // O resumo pode citar chamados de outras empresas: quem tem acesso
+    // restrito recebe o aviso sem o texto e recarrega só o que pode ver.
+    const unrestricted = this.authCallbacks?.unrestrictedUserIds?.() ?? null;
+    let redacted: string | null = null;
     for (const [ws, meta] of this.clients.entries()) {
-      if (meta.authenticated && ws.readyState === WebSocket.OPEN) {
+      if (!meta.authenticated || ws.readyState !== WebSocket.OPEN) continue;
+      if (unrestricted && !unrestricted.has(meta.userId) && 'summary' in payload) {
+        if (redacted === null) {
+          const { summary: _omit, ...rest } = payload;
+          redacted = JSON.stringify(rest);
+        }
+        ws.send(redacted);
+      } else {
         ws.send(serialized);
       }
     }

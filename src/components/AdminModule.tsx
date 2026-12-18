@@ -408,6 +408,14 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
   const handleSaveUserEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingUser) return;
+    if (
+      editingUser.role !== 'master' &&
+      !editingUser.clientId &&
+      !(isMaster && editingUser.role === 'agent')
+    ) {
+      setErrorMsg('Selecione a empresa do usuário.');
+      return;
+    }
     updateUserProfile(editingUser.id, editingUser);
     setFeedbackMsg(`Perfil de ${editingUser.name} atualizado.`);
     setEditingUser(null);
@@ -2025,14 +2033,18 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
                       <option value="master">Dono do Sistema (Master Global)</option>
                     )}
                   </select>
-                  {(usrRole === 'requester' ||
-                    usrRole === 'admin' ||
-                    (!isMaster && usrRole === 'agent')) && (
+                  {usrRole !== 'master' && (
                     <select
                       value={usrClientId}
                       onChange={(e) => setUsrClientId(e.target.value)}
+                      title="Empresa do usuário: ele só verá chamados e dados desta empresa"
                       className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
                     >
+                      {isMaster && usrRole === 'agent' && (
+                        <option value="">
+                          Equipe interna · vê todas as empresas
+                        </option>
+                      )}
                       {state.clients.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.companyType === 'filial' ? 'Filial' : 'Matriz'}: {c.code} · {c.name}
@@ -2127,6 +2139,58 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
                     }
                     className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
                   />
+                  {editingUser.role !== 'master' && (
+                    <select
+                      value={editingUser.role}
+                      onChange={(e) => {
+                        const role = e.target.value as UserProfile['role'];
+                        setEditingUser({
+                          ...editingUser,
+                          role,
+                          clientId:
+                            role === 'master'
+                              ? null
+                              : editingUser.clientId ||
+                                (role === 'agent' && isMaster
+                                  ? null
+                                  : state.clients[0]?.id ?? null),
+                        });
+                      }}
+                      className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                    >
+                      <option value="requester">Cliente (Abertura & Acompanhamento)</option>
+                      <option value="agent">Usuário Técnico (Atendimento & Abertura)</option>
+                      <option value="admin">Administrador da Empresa (Matriz & Filiais)</option>
+                    </select>
+                  )}
+                  {editingUser.role !== 'master' && (
+                    <select
+                      value={editingUser.clientId ?? ''}
+                      onChange={(e) =>
+                        setEditingUser({
+                          ...editingUser,
+                          clientId: e.target.value || null,
+                        })
+                      }
+                      title="Empresa do usuário: ele só verá chamados e dados desta empresa"
+                      className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                    >
+                      {isMaster && editingUser.role === 'agent' && (
+                        <option value="">
+                          Equipe interna · vê todas as empresas
+                        </option>
+                      )}
+                      {!editingUser.clientId &&
+                        !(isMaster && editingUser.role === 'agent') && (
+                          <option value="">Selecione a empresa</option>
+                        )}
+                      {state.clients.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.companyType === 'filial' ? 'Filial' : 'Matriz'}: {c.code} · {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <input
                     type="text"
                     value={editingUser.jobTitle}

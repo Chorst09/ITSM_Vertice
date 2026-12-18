@@ -277,9 +277,6 @@ export function scopeWorkspaceForUser(
 
   const scopedTickets: Ticket[] = state.tickets
     .filter((t) => {
-      if (user.role === 'requester') {
-        return scopeSet.has(t.clientId) || t.requesterId === user.id;
-      }
       return scopeSet.has(t.clientId);
     })
     .map((t) =>
@@ -364,17 +361,17 @@ export function scopeWorkspaceForUser(
     user.role === 'requester'
       ? []
       : state.feedPosts.filter((p) => {
-          if (user.role === 'admin' || user.role === 'agent') {
-            const author = state.users.find((u) => u.id === p.authorId);
-            if (!author) return true;
-            if (author.role === 'master') return false;
-            return !author.clientId || scopeSet.has(author.clientId);
-          }
-          return true;
+          // Usuário vinculado a uma empresa só vê publicações da própria empresa
+          // (ou as suas); conversas da equipe interna não aparecem para clientes.
+          if (p.authorId === user.id) return true;
+          const author = state.users.find((u) => u.id === p.authorId);
+          return Boolean(author?.clientId && scopeSet.has(author.clientId));
         });
 
+  // Só notificações ligadas a algo da própria empresa. Avisos sem vínculo
+  // (ou de módulos sem empresa) podem citar outros clientes e ficam de fora.
   const scopedNotifications = state.notifications.filter((n) => {
-    if (!n.entityId) return user.role !== 'requester';
+    if (!n.entityId) return false;
     if (n.module === 'tickets') return scopedTicketIds.has(n.entityId);
     if (n.module === 'cmdb') return scopedAssetIds.has(n.entityId);
     if (n.module === 'governance') return scopedGovIds.has(n.entityId);
@@ -382,7 +379,7 @@ export function scopeWorkspaceForUser(
     if (n.module === 'changes') {
       return scopedChanges.some((c) => c.id === n.entityId);
     }
-    return user.role !== 'requester';
+    return false;
   });
 
   const scopedIntegrations =
@@ -508,7 +505,7 @@ export function mergeScopedWorkspaceUpdate(
     const currentTicketMap = new Map(currentFull.tickets.map((t) => [t.id, t]));
     const scopedTicketIds = new Set(
       currentFull.tickets
-        .filter((t) => scopeSet.has(t.clientId) || t.requesterId === user.id)
+        .filter((t) => scopeSet.has(t.clientId))
         .map((t) => t.id)
     );
     const mergedTickets = mergeByScope(
@@ -567,13 +564,13 @@ export function mergeScopedWorkspaceUpdate(
           history: [...prev.history, ...addedHistory],
         };
       }),
-      (t) => scopeSet.has(t.clientId) || t.requesterId === user.id,
+      (t) => scopeSet.has(t.clientId),
       (t) => scopeSet.has(t.clientId) && t.requesterId === user.id
     );
 
     const updatedTicketIds = new Set(
       mergedTickets
-        .filter((t) => scopeSet.has(t.clientId) || t.requesterId === user.id)
+        .filter((t) => scopeSet.has(t.clientId))
         .map((t) => t.id)
     );
 
@@ -699,17 +696,23 @@ export function mergeScopedWorkspaceUpdate(
     (c) => Boolean(c.parentClientId && scopeSet.has(c.parentClientId))
   );
 
+  const currentUsersById = new Map(currentFull.users.map((u) => [u.id, u]));
   const mergedUsers = mergeByScope(
     currentFull.users,
     incoming.users
       .filter((u) => u.role !== 'master')
       .map((u) => {
         const safeAvatar = sanitizeSafeImageSrc(u.avatarUrl);
-        if (
-          u.role === 'admin' &&
-          (!u.clientId || !incomingAllowedClientIds.has(u.clientId))
-        ) {
-          return { ...u, avatarUrl: safeAvatar, clientId: user.clientId };
+        // O admin nunca tira um usuário da sua empresa nem cria técnico sem
+        // empresa (que veria todos os clientes): fora do escopo, a empresa
+        // volta a ser a anterior ou a do próprio admin.
+        if (!u.clientId || !incomingAllowedClientIds.has(u.clientId)) {
+          const prev = currentUsersById.get(u.id);
+          const fallback =
+            prev?.clientId && scopeSet.has(prev.clientId)
+              ? prev.clientId
+              : user.clientId;
+          return { ...u, avatarUrl: safeAvatar, clientId: fallback };
         }
         return { ...u, avatarUrl: safeAvatar };
       }),
