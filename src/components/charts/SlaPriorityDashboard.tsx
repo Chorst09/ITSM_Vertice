@@ -4,6 +4,7 @@ import type { PriorityLevel, Ticket, UserProfile } from '../../types/itsm';
 import { PRIORITY_META } from '../../utils/itil';
 import { getTicketSlaSnapshot, SlaThermometerCompact, type SlaTone } from '../SlaThermometer';
 import { UserAvatar } from '../UserAvatar';
+import { SlaNeedleGauge, SlaThresholdGauge } from './SlaGauges';
 
 /**
  * Painel "SLA & Prioridade": termômetro geral da operação, SLA por prioridade,
@@ -20,11 +21,11 @@ const TONE_STYLE: Record<
   SlaTone,
   { label: string; bar: string; dot: string; cellRgb: string; Icon: typeof Clock }
 > = {
-  green: { label: 'No prazo', bar: 'bg-green-500', dot: 'bg-green-500', cellRgb: '34,197,94', Icon: Clock },
-  orange: { label: 'Perto de vencer', bar: 'bg-orange-500', dot: 'bg-orange-500', cellRgb: '249,115,22', Icon: AlertTriangle },
-  red: { label: 'Vencido', bar: 'bg-red-600', dot: 'bg-red-600', cellRgb: '220,38,38', Icon: Flame },
-  paused: { label: 'Pausado', bar: 'bg-slate-400 dark:bg-slate-500', dot: 'bg-slate-400', cellRgb: '100,116,139', Icon: PauseCircle },
-  done: { label: 'Resolvido no prazo', bar: 'bg-teal-600', dot: 'bg-teal-600', cellRgb: '13,148,136', Icon: CheckCircle2 },
+  green: { label: 'No prazo', bar: 'bg-[#73BF69]', dot: 'bg-[#73BF69]', cellRgb: '115,191,105', Icon: Clock },
+  orange: { label: 'Perto de vencer', bar: 'bg-[#FF9830]', dot: 'bg-[#FF9830]', cellRgb: '255,152,48', Icon: AlertTriangle },
+  red: { label: 'Vencido', bar: 'bg-[#F2495C]', dot: 'bg-[#F2495C]', cellRgb: '242,73,92', Icon: Flame },
+  paused: { label: 'Pausado', bar: 'bg-[#8E8E8E]', dot: 'bg-[#8E8E8E]', cellRgb: '142,142,142', Icon: PauseCircle },
+  done: { label: 'Resolvido no prazo', bar: 'bg-[#5794F2]', dot: 'bg-[#5794F2]', cellRgb: '87,148,242', Icon: CheckCircle2 },
 };
 
 const CARD =
@@ -152,34 +153,47 @@ export function SlaPriorityDashboard({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-              <Thermometer className="h-4 w-4 text-orange-500" />
+              <Thermometer className="h-4 w-4 text-[#FF9830]" />
               Termômetro de SLA da operação
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {open.length} chamados em aberto · verde no prazo, laranja perto de vencer (≥ 75% ou ≤ 45 min), vermelho vencido
             </p>
           </div>
-          <div className="flex items-end gap-6">
-            <div className="text-right">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Saúde da fila</div>
-              <div
-                className={`font-display text-2xl font-bold tabular-nums ${
-                  healthPct >= 80
-                    ? 'text-green-600 dark:text-green-400'
-                    : healthPct >= 60
-                      ? 'text-orange-600 dark:text-orange-400'
-                      : 'text-red-600 dark:text-red-400'
-                }`}
-              >
-                {healthPct}%
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">SLA cumprido (resolvidos)</div>
-              <div className="font-display text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-                {compliance === null ? '—' : `${compliance}%`}
-              </div>
-            </div>
+        </div>
+
+        {/* Medidores: saúde geral + cumprimento + saúde por prioridade */}
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-[#22325A] dark:bg-[#0B1428] lg:col-span-5">
+            <SlaNeedleGauge
+              value={open.length > 0 ? healthPct : null}
+              label="Saúde da fila"
+              sublabel={`${overall.green} de ${open.length} em aberto no prazo`}
+            />
+            <SlaNeedleGauge
+              value={compliance}
+              label="SLA cumprido"
+              sublabel={
+                closed.length > 0
+                  ? `${closed.filter((r) => !r.breachedClosed).length} de ${closed.length} resolvidos no prazo`
+                  : 'nenhum chamado resolvido'
+              }
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
+            {byPriority.map((b) => (
+              <SlaThresholdGauge
+                key={b.priority}
+                label={PRIORITY_META[b.priority].label}
+                value={b.openCount > 0 ? Math.round((b.counts.green / b.openCount) * 100) : null}
+                sublabel={
+                  b.openCount > 0
+                    ? `${b.counts.green}/${b.openCount} no prazo`
+                    : 'sem chamados'
+                }
+                title="Percentual dos chamados em aberto desta prioridade que estão no prazo. Faixas: vermelho abaixo de 60%, laranja até 80%, verde acima."
+              />
+            ))}
           </div>
         </div>
 

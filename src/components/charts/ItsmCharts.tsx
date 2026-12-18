@@ -805,7 +805,7 @@ export function SlaGaugeChart({
   const tOuterY = 82 - (r + 10) * Math.sin(targetAngle);
 
   const dotColor =
-    clamped >= 90 ? '#22d3ee' : clamped >= 75 ? '#fbbf24' : '#f43f5e';
+    clamped >= 90 ? '#73BF69' : clamped >= 75 ? '#FF9830' : '#F2495C';
 
   return (
     <div className="flex flex-col items-center justify-center py-2">
@@ -813,9 +813,10 @@ export function SlaGaugeChart({
         <svg viewBox="0 0 160 95" className="w-full h-full overflow-visible">
           <defs>
             <linearGradient id={`${uid}-grad`} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#f43f5e" />
-              <stop offset="45%" stopColor="#fbbf24" />
-              <stop offset="100%" stopColor="#22d3ee" />
+              <stop offset="0%" stopColor="#F2495C" />
+              <stop offset="40%" stopColor="#FF9830" />
+              <stop offset="65%" stopColor="#FADE2A" />
+              <stop offset="100%" stopColor="#73BF69" />
             </linearGradient>
             <filter id={`${uid}-glow`} x="-25%" y="-25%" width="150%" height="150%">
               <feGaussianBlur stdDeviation="2.8" result="blur" />
