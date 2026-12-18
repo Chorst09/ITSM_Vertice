@@ -37,6 +37,7 @@ import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { LoginScreen } from './components/LoginScreen';
 import { NewTicketModal } from './components/NewTicketModal';
 import { TicketDetailPanel } from './components/TicketDetailPanel';
+import { SlaBriefingHost } from './components/SlaBriefingAlert';
 import { UserAvatar } from './components/UserAvatar';
 import { CompanyLogoMark } from './components/CompanyLogo';
 import { ItsmProvider, useItsm } from './context/ItsmContext';
@@ -1145,6 +1146,9 @@ function WorkspaceShell({ darkMode, onToggleDarkMode }: WorkspaceShellProps) {
           />
         )}
       </AnimatePresence>
+
+      {/* Alerta de SLA ao assumir/iniciar atendimento */}
+      <SlaBriefingHost />
 
       {/* Modal Novo Chamado */}
       <NewTicketModal
