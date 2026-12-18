@@ -1174,6 +1174,7 @@ export function DashboardModule({
             <SlaPriorityDashboard
               tickets={scopedTickets}
               users={state.users}
+              clients={state.clients}
               nowMs={nowMs}
               onSelectTicket={onSelectTicket}
             />

@@ -3,7 +3,6 @@ import { MyQueuePanel } from './MyQueuePanel';
 import {
   AlertTriangle,
   ArrowRight,
-  BarChart3,
   CalendarClock,
   CheckCircle2,
   CheckSquare,
@@ -30,13 +29,8 @@ import {
   TICKET_STATUS_LABELS,
   TICKET_TYPE_LABELS,
 } from '../utils/itil';
-import { InteractiveDonutChart } from './charts/ItsmCharts';
 import {
   analyzeTicketsSla,
-  SLA_BUCKET_META,
-  TicketSlaByPriorityChart,
-  TicketSlaStatusColumnsChart,
-  TicketSlaUrgencyTimelineChart,
   type TicketSlaBucket,
 } from './charts/TicketSlaCharts';
 import { PriorityText, StatusText } from './StatusIndicator';
@@ -108,8 +102,6 @@ export function TicketsModule({
     'all'
   );
   const [slaFilter, setSlaFilter] = useState<'all' | TicketSlaBucket>('all');
-  const [showSlaCharts, setShowSlaCharts] = useState(true);
-  const [slaChartTab, setSlaChartTab] = useState<'status' | 'priority'>('status');
   const [localSearch, setLocalSearch] = useState('');
   const [draggedTicketId, setDraggedTicketId] = useState<string | null>(null);
 
@@ -246,17 +238,13 @@ export function TicketsModule({
     [baseFilteredTickets, nowMs]
   );
 
-  const slaDonutSegments = useMemo(() => {
-    const activePool = analyzedSla.filter((a) => !a.isClosed);
-    return (['on_track', 'at_risk', 'breached'] as TicketSlaBucket[]).map(
-      (bucket) => ({
-        id: bucket,
-        label: SLA_BUCKET_META[bucket].label,
-        value: activePool.filter((a) => a.bucket === bucket).length,
-        color: SLA_BUCKET_META[bucket].color,
-        gradientTo: SLA_BUCKET_META[bucket].gradientTo,
-      })
-    );
+  const slaSummary = useMemo(() => {
+    const counts = { on_track: 0, at_risk: 0, breached: 0 };
+    analyzedSla.forEach((a) => {
+      if (a.isClosed || a.bucket === 'met') return;
+      counts[a.bucket] += 1;
+    });
+    return counts;
   }, [analyzedSla]);
 
   const filteredTickets = useMemo(() => {
@@ -716,29 +704,42 @@ export function TicketsModule({
               Novo Chamado
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setShowSlaCharts((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              showSlaCharts
-                ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300'
-                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
-            }`}
+          {/* Resumo de SLA da fila: clique filtra; os gráficos ficam no Dashboard */}
+          <div
+            role="group"
+            aria-label="Resumo de SLA da fila"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5 text-xs dark:border-slate-800 dark:bg-slate-900 shrink-0"
           >
-            <BarChart3 className="w-3.5 h-3.5" />
-            Gráficos SLA
-          </button>
-
-          {slaFilter !== 'all' && (
-            <button
-              type="button"
-              onClick={() => setSlaFilter('all')}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="w-3 h-3" />
-              {SLA_BUCKET_META[slaFilter].label}
-            </button>
-          )}
+            {(
+              [
+                { id: 'breached', dot: 'bg-[#F2495C]', one: 'estourado', many: 'estourados' },
+                { id: 'at_risk', dot: 'bg-[#FF9830]', one: 'a vencer', many: 'a vencer' },
+                { id: 'on_track', dot: 'bg-[#73BF69]', one: 'no prazo', many: 'no prazo' },
+              ] as const
+            ).map((chip) => {
+              const count = slaSummary[chip.id];
+              const active = slaFilter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSlaFilter((prev) => (prev === chip.id ? 'all' : chip.id))}
+                  title={active ? 'Mostrar todos' : `Mostrar só os chamados ${chip.many}`}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-slate-900 text-white dark:bg-white/15'
+                      : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${chip.dot}`} />
+                  <span className="font-semibold tabular-nums">{count}</span>
+                  {count === 1 ? chip.one : chip.many}
+                  {active && <RotateCcw className="w-3 h-3 opacity-70" />}
+                </button>
+              );
+            })}
+          </div>
 
           <select
             aria-label="Filtrar por prioridade"
@@ -956,117 +957,6 @@ export function TicketsModule({
             >
               Cancelar
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Painel de Gráficos de SLA: No Prazo · Perto de Vencer · SLA Estourado */}
-      {showSlaCharts && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <div className="lg:col-span-4 luminous-card luminous-slate p-4 flex flex-col justify-between">
-            <div className="mb-2 flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Saúde de SLA dos Chamados
-                </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  No prazo, perto de vencer e estourados (clique para filtrar)
-                </p>
-              </div>
-              {slaFilter !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => setSlaFilter('all')}
-                  className="text-[11px] font-semibold text-cyan-600 dark:text-cyan-400 hover:underline whitespace-nowrap"
-                >
-                  Limpar
-                </button>
-              )}
-            </div>
-            <InteractiveDonutChart
-              segments={slaDonutSegments}
-              centerLabel="Ativos SLA"
-              selectedId={slaFilter === 'all' ? null : slaFilter}
-              onSelectSegment={(id) =>
-                setSlaFilter((prev) =>
-                  prev === id ? 'all' : (id as TicketSlaBucket)
-                )
-              }
-            />
-          </div>
-
-          <div className="lg:col-span-4 luminous-card luminous-slate p-4 flex flex-col justify-between">
-            <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Prazo, Alerta &amp; Estouro
-                </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Comparativo por faixa de SLA ou prioridade
-                </p>
-              </div>
-              <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#0A1222] p-0.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSlaChartTab('status')}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                    slaChartTab === 'status'
-                      ? 'bg-[#3B82F6] text-white'
-                      : 'text-slate-500 dark:text-slate-300'
-                  }`}
-                >
-                  Faixas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSlaChartTab('priority')}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                    slaChartTab === 'priority'
-                      ? 'bg-[#3B82F6] text-white'
-                      : 'text-slate-500 dark:text-slate-300'
-                  }`}
-                >
-                  Prioridade
-                </button>
-              </div>
-            </div>
-
-            {slaChartTab === 'status' ? (
-              <TicketSlaStatusColumnsChart
-                analyzed={analyzedSla}
-                selectedBucket={slaFilter === 'all' ? null : slaFilter}
-                onSelectBucket={(bucket) =>
-                  setSlaFilter((prev) => (prev === bucket ? 'all' : bucket))
-                }
-              />
-            ) : (
-              <TicketSlaByPriorityChart
-                analyzed={analyzedSla}
-                selectedPriority={
-                  priorityFilter === 'all' ? null : priorityFilter
-                }
-                onSelectPriority={(p) =>
-                  setPriorityFilter((prev) => (prev === p ? 'all' : p))
-                }
-              />
-            )}
-          </div>
-
-          <div className="lg:col-span-4 luminous-card luminous-slate p-4 flex flex-col justify-between">
-            <div className="mb-2">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Régua de Vencimento de SLA
-              </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Percentual consumido e tempo restante por chamado
-              </p>
-            </div>
-            <TicketSlaUrgencyTimelineChart
-              analyzed={analyzedSla}
-              clients={state.clients}
-              users={state.users}
-              onSelectTicket={onSelectTicket}
-            />
           </div>
         </div>
       )}
