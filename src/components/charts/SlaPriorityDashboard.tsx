@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Flame, PauseCircle, Thermometer } from 'lucide-react';
-import type { PriorityLevel, Ticket, UserProfile } from '../../types/itsm';
+import type { ClientCompany, PriorityLevel, Ticket, UserProfile } from '../../types/itsm';
+import { analyzeTicketsSla, TicketSlaUrgencyTimelineChart } from './TicketSlaCharts';
 import { PRIORITY_META } from '../../utils/itil';
-import { getTicketSlaSnapshot, SlaThermometerCompact, type SlaTone } from '../SlaThermometer';
-import { UserAvatar } from '../UserAvatar';
+import { getTicketSlaSnapshot, type SlaTone } from '../SlaThermometer';
 import { SlaNeedleGauge, SlaThresholdGauge } from './SlaGauges';
 
 /**
@@ -69,11 +69,13 @@ function StackedBar({
 export function SlaPriorityDashboard({
   tickets,
   users,
+  clients,
   nowMs,
   onSelectTicket,
 }: {
   tickets: Ticket[];
   users: UserProfile[];
+  clients: ClientCompany[];
   nowMs: number;
   onSelectTicket: (id: string) => void;
 }) {
@@ -140,11 +142,14 @@ export function SlaPriorityDashboard({
     ...byPriority.flatMap((b) => [...OPEN_TONES.map((t) => b.counts[t]), b.metClosed])
   );
 
-  const queue = open
-    .filter((r) => queuePriority === 'all' || r.ticket.priority === queuePriority)
-    .filter((r) => r.tone !== 'paused')
-    .sort((a, b) => a.remainingMs - b.remainingMs)
-    .slice(0, 8);
+  const queueAnalyzed = useMemo(
+    () =>
+      analyzeTicketsSla(
+        tickets.filter((t) => queuePriority === 'all' || t.priority === queuePriority),
+        nowMs
+      ),
+    [tickets, nowMs, queuePriority]
+  );
 
   return (
     <div className="space-y-4">
@@ -325,15 +330,15 @@ export function SlaPriorityDashboard({
         </section>
       </div>
 
-      {/* 4. Fila crítica */}
-      <section className={CARD} aria-label="Chamados mais próximos de vencer">
+      {/* 4. Régua de vencimento */}
+      <section className={CARD} aria-label="Régua de vencimento de SLA">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Mais próximos de vencer
+              Régua de vencimento de SLA
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Vencidos primeiro, depois pelo menor tempo restante
+              Vencidos primeiro, depois pelo prazo mais próximo · % do prazo consumido e tempo restante
             </p>
           </div>
           <div className="inline-flex items-center rounded-lg border border-slate-200 p-0.5 dark:border-[#22325A]">
@@ -354,43 +359,15 @@ export function SlaPriorityDashboard({
           </div>
         </div>
 
-        {queue.length === 0 ? (
-          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">Nenhum chamado em aberto neste filtro.</p>
-        ) : (
-          <ul className="mt-3 divide-y divide-slate-100 dark:divide-[#22325A]">
-            {queue.map((r) => {
-              const assignee = users.find((u) => u.id === r.ticket.assigneeId);
-              return (
-                <li key={r.ticket.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectTicket(r.ticket.id)}
-                    className="grid w-full grid-cols-[1fr_auto] items-center gap-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5 md:grid-cols-[1fr_120px_190px]"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold">{r.ticket.code}</span>
-                        <span className={`font-bold ${PRIORITY_META[r.ticket.priority].textClass}`}>
-                          {r.ticket.priority}
-                        </span>
-                      </div>
-                      <div className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">
-                        {r.ticket.title}
-                      </div>
-                    </div>
-                    <div className="hidden items-center gap-1.5 md:flex">
-                      <UserAvatar user={assignee} nameFallback="Fila" size="xs" />
-                      <span className="truncate text-[11px] text-slate-600 dark:text-slate-300">
-                        {assignee ? assignee.name.split(' ')[0] : 'Sem dono'}
-                      </span>
-                    </div>
-                    <SlaThermometerCompact ticket={r.ticket} nowMs={nowMs} />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <div className="mt-3">
+          <TicketSlaUrgencyTimelineChart
+            analyzed={queueAnalyzed}
+            clients={clients}
+            users={users}
+            onSelectTicket={onSelectTicket}
+            limit={8}
+          />
+        </div>
       </section>
     </div>
   );

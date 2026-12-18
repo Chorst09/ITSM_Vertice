@@ -380,11 +380,13 @@ export function TicketSlaUrgencyTimelineChart({
   clients,
   users,
   onSelectTicket,
+  limit = 6,
 }: {
   analyzed: AnalyzedTicketSla[];
   clients: ClientCompany[];
   users: UserProfile[];
   onSelectTicket: (ticketId: string) => void;
+  limit?: number;
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -405,8 +407,8 @@ export function TicketSlaUrgencyTimelineChart({
           new Date(b.ticket.slaResolutionDueAt).getTime()
         );
       })
-      .slice(0, 6);
-  }, [analyzed]);
+      .slice(0, limit);
+  }, [analyzed, limit]);
 
   if (ranked.length === 0) {
     return (
