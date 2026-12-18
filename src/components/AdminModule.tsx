@@ -56,6 +56,7 @@ import { ClientOnboardingModal } from './ClientOnboardingModal';
 import { CompanyInnerAdminPanel } from './CompanyInnerAdminPanel';
 import { CompanyLogoMark, resolveCompanyLogoSrc } from './CompanyLogo';
 import { IntegrationsHubPanel } from './admin/IntegrationsHubPanel';
+import { PublicApiKeysPanel } from './admin/PublicApiKeysPanel';
 
 interface AdminModuleProps {
   onNavigateModule?: (mod: AppModule) => void;
@@ -652,7 +653,7 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
             },
             {
               id: 'integrations',
-              label: 'Integrações (CRM & PABX)',
+              label: 'Integrações & API',
               icon: Plug,
             },
             {
@@ -2901,16 +2902,28 @@ export function AdminModule({ onNavigateModule }: AdminModuleProps) {
       {/* TAB 7: INTEGRAÇÕES (CRM COMERCIAL & PABX CLOUD)                       */}
       {/* ===================================================================== */}
       {section === 'integrations' && (
-        <IntegrationsHubPanel
-          onFeedback={(msg) => {
-            setErrorMsg('');
-            setFeedbackMsg(msg);
-          }}
-          onError={(msg) => {
-            setFeedbackMsg('');
-            setErrorMsg(msg);
-          }}
-        />
+        <div className="space-y-5">
+          <PublicApiKeysPanel
+            onFeedback={(msg) => {
+              setErrorMsg('');
+              setFeedbackMsg(msg);
+            }}
+            onError={(msg) => {
+              setFeedbackMsg('');
+              setErrorMsg(msg);
+            }}
+          />
+          <IntegrationsHubPanel
+            onFeedback={(msg) => {
+              setErrorMsg('');
+              setFeedbackMsg(msg);
+            }}
+            onError={(msg) => {
+              setFeedbackMsg('');
+              setErrorMsg(msg);
+            }}
+          />
+        </div>
       )}
 
       <ClientOnboardingModal

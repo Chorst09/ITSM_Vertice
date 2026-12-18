@@ -24,6 +24,22 @@ Comandos úteis:
 | `npm run lint` | Checagem de tipos |
 | `npm run build` | Compila o front-end para `dist/` |
 
+## API pública (integrações)
+
+Outros sistemas (ERP, CRM, monitoramento, portais) se integram pela API REST em `/api/v1`.
+
+1. Em **Administração > Integrações & API**, clique em **Nova chave**, dê um nome, escolha as permissões e, se quiser, limite a chave a uma empresa. A chave aparece uma única vez; o servidor guarda só o hash.
+2. Envie a chave em `Authorization: Bearer <chave>` (ou `X-API-Key`).
+3. A referência completa fica em `/api/v1/docs`, e a especificação OpenAPI em `/api/v1/openapi.json` (importável no Postman, Insomnia ou Swagger).
+
+```bash
+curl -X POST https://vertice.chorstconsult.com.br/api/v1/tickets \
+  -H "Authorization: Bearer $VERTICE_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"title":"ERP fora do ar","impact":"high","urgency":"high","requesterEmail":"usuario@cliente.com.br","externalRef":"ERP-991"}'
+```
+
+Rotas: chamados (listar, consultar, abrir, atualizar status/prioridade/responsável, comentar), ativos, empresas e usuários. Limite de 120 requisições por minuto por chave. Chaves limitadas a uma empresa só veem essa empresa e as filiais, sem notas internas.
+
 ## Banco de dados
 
 Com `DATABASE_URL` definido, os dados ficam no PostgreSQL:
