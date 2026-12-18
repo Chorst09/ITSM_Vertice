@@ -472,3 +472,23 @@ export async function saveAlertChannelsConfigToPostgres(config: unknown): Promis
     [JSON.stringify(config)]
   );
 }
+
+// ---------------------------------------------------------------------------
+// Chaves da API pública (somente o hash SHA-256 de cada chave é gravado)
+// ---------------------------------------------------------------------------
+
+export async function loadPublicApiKeysFromPostgres<T>(): Promise<T | null> {
+  const r = await requirePool().query<{ value: unknown }>(
+    "SELECT value FROM auth_meta WHERE key = 'publicApiKeys'"
+  );
+  const value = r.rows[0]?.value;
+  return value && typeof value === 'object' ? (value as T) : null;
+}
+
+export async function savePublicApiKeysToPostgres(store: unknown): Promise<void> {
+  await requirePool().query(
+    `INSERT INTO auth_meta (key, value) VALUES ('publicApiKeys', $1::jsonb)
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    [JSON.stringify(store)]
+  );
+}

@@ -9,6 +9,7 @@
  */
 import { createInitialSeedState } from '../src/data/seedData.ts';
 import { primeAlertChannelsConfigFromPostgres } from './alertChannelConfig.ts';
+import { primePublicApiKeysFromPostgres } from './apiKeys.ts';
 import {
   primeCredentialStore,
   readLegacyCredentialFile,
@@ -79,6 +80,7 @@ export async function initStorage(
   }
 
   await primeAlertChannelsConfigFromPostgres();
+  await primePublicApiKeysFromPostgres();
 
   await drainPostgresWrites();
   console.log('[storage] PostgreSQL conectado.');

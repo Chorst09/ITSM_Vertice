@@ -88,6 +88,16 @@ import {
   updateAlertChannelsConfig,
 } from './server/alertChannelConfig.ts';
 import { RealtimeHub } from './server/realtime.ts';
+import {
+  API_SCOPE_LABELS,
+  API_SCOPES,
+  createApiKey,
+  getApiKeyRecord,
+  isApiScope,
+  listApiKeys,
+  revokeApiKey,
+} from './server/apiKeys.ts';
+import { createPublicApiRouter, publicApiErrorHandler } from './server/publicApi.ts';
 import { createInitialSeedState } from './src/data/seedData.ts';
 import {
   buildDefaultMonitoringConfig,
@@ -2070,6 +2080,115 @@ app.post('/api/integrations/webhook/:providerSlug', (req, res) => {
       ? { state: scopeWorkspaceForUser(result.nextState, browserAuth.user) }
       : {}),
   });
+});
+
+// ============================================================================
+// API PÚBLICA v1 (/api/v1) E GESTÃO DAS CHAVES
+// ============================================================================
+app.use(
+  '/api/v1',
+  createPublicApiRouter({
+    loadState: loadWorkspaceState,
+    saveState: (next, summary) => {
+      const revision = saveWorkspaceState(next);
+      realtimeHub?.broadcast({ type: 'workspace:updated', revision, summary });
+      return revision;
+    },
+  }),
+  publicApiErrorHandler
+);
+
+app.get('/api/api-keys', (req, res) => {
+  const state = loadWorkspaceState();
+  const auth = requireAuthenticatedUser(req, res, state);
+  if (!auth) return;
+  const roleCheck = assertRole(auth.user, ['master', 'admin']);
+  if (!roleCheck.ok) {
+    res.status(403).json({ error: roleCheck.error });
+    return;
+  }
+  const scopeIds = resolveCompanyScopeIds(auth.user, state.clients);
+  res.json({
+    ok: true,
+    scopes: API_SCOPES.map((id) => ({ id, label: API_SCOPE_LABELS[id] })),
+    canCreateGlobal: auth.user.role === 'master',
+    keys: listApiKeys((k) =>
+      scopeIds === null ? true : Boolean(k.clientId) && scopeIds.includes(k.clientId!)
+    ),
+  });
+});
+
+app.post('/api/api-keys', (req, res) => {
+  if (!isAllowedBrowserOrigin(req)) {
+    res.status(403).json({ error: 'Origem não autorizada.' });
+    return;
+  }
+  const state = loadWorkspaceState();
+  const auth = requireAuthenticatedUser(req, res, state);
+  if (!auth) return;
+  const roleCheck = assertRole(auth.user, ['master', 'admin']);
+  if (!roleCheck.ok) {
+    res.status(403).json({ error: roleCheck.error });
+    return;
+  }
+  const body = (req.body ?? {}) as {
+    name?: unknown;
+    scopes?: unknown;
+    clientId?: unknown;
+    expiresAt?: unknown;
+  };
+  const scopes = Array.isArray(body.scopes) ? body.scopes.filter(isApiScope) : [];
+  let clientId = typeof body.clientId === 'string' && body.clientId.trim() ? body.clientId.trim() : null;
+  const scopeIds = resolveCompanyScopeIds(auth.user, state.clients);
+  if (scopeIds !== null) {
+    // Administradores de empresa só criam chaves limitadas à própria empresa.
+    clientId = clientId ?? auth.user.clientId ?? null;
+    if (!clientId || !scopeIds.includes(clientId)) {
+      res.status(403).json({ error: 'Escolha uma empresa dentro do seu escopo.' });
+      return;
+    }
+  }
+  if (clientId && !state.clients.some((c) => c.id === clientId)) {
+    res.status(400).json({ error: 'Empresa não encontrada.' });
+    return;
+  }
+  const result = createApiKey({
+    name: typeof body.name === 'string' ? body.name : '',
+    scopes,
+    clientId,
+    expiresAt: typeof body.expiresAt === 'string' && body.expiresAt ? body.expiresAt : null,
+    createdBy: { id: auth.user.id, name: auth.user.name },
+  });
+  if (!result.ok) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  console.log(`[api-keys] ${auth.user.name} criou a chave "${result.key.name}" (${result.key.id}).`);
+  res.status(201).json({ ok: true, token: result.token, key: result.key });
+});
+
+app.delete('/api/api-keys/:id', (req, res) => {
+  if (!isAllowedBrowserOrigin(req)) {
+    res.status(403).json({ error: 'Origem não autorizada.' });
+    return;
+  }
+  const state = loadWorkspaceState();
+  const auth = requireAuthenticatedUser(req, res, state);
+  if (!auth) return;
+  const roleCheck = assertRole(auth.user, ['master', 'admin']);
+  if (!roleCheck.ok) {
+    res.status(403).json({ error: roleCheck.error });
+    return;
+  }
+  const record = getApiKeyRecord(req.params.id);
+  const scopeIds = resolveCompanyScopeIds(auth.user, state.clients);
+  if (!record || (scopeIds !== null && !(record.clientId && scopeIds.includes(record.clientId)))) {
+    res.status(404).json({ error: 'Chave não encontrada.' });
+    return;
+  }
+  const key = revokeApiKey(record.id);
+  console.log(`[api-keys] ${auth.user.name} revogou a chave "${record.name}" (${record.id}).`);
+  res.json({ ok: true, key });
 });
 
 // ============================================================================
