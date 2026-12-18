@@ -37,7 +37,7 @@ function ConfigureButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#101A1F]"
+      className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#15213D]"
     >
       <Settings2 className="w-3 h-3" />
       Configurar
@@ -172,7 +172,7 @@ export function EmailAlertsSection() {
             void refreshStatus();
           }}
           disabled={refreshingChannels}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#101A1F] disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#15213D] disabled:opacity-60"
         >
           <RefreshCw
             className={`w-3.5 h-3.5 ${refreshingChannels ? 'animate-spin' : ''}`}
@@ -184,7 +184,7 @@ export function EmailAlertsSection() {
       {/* Grid 3 Canais Principais: Microsoft (Outlook + Teams) · Google (Chat Webhook) · WhatsApp Business */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {/* Card 1: Microsoft (Outlook 365 + Microsoft Teams) */}
-        <section className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] overflow-hidden flex flex-col justify-between">
+        <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] overflow-hidden flex flex-col justify-between">
           <div>
             <div className="h-1 bg-sky-600" />
             <div className="p-5 space-y-4">
@@ -230,7 +230,7 @@ export function EmailAlertsSection() {
               )}
 
               {/* Microsoft Teams Webhook status */}
-              <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-3 space-y-1.5 text-[11px]">
+              <div className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] p-3 space-y-1.5 text-[11px]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-700 dark:text-slate-200">
                     Microsoft Teams Webhook
@@ -264,14 +264,14 @@ export function EmailAlertsSection() {
                   <button
                     type="button"
                     onClick={() => void disconnect()}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1 text-[11px] font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1 text-[11px] font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30"
                   >
                     <LogOut className="w-3 h-3" />
                     Desconectar Outlook
                   </button>
                 </div>
               ) : (
-                <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-3 space-y-2 text-[11px]">
+                <div className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] p-3 space-y-2 text-[11px]">
                   <div className="text-slate-600 dark:text-slate-300">
                     {loading
                       ? 'Verificando OAuth Microsoft...'
@@ -293,7 +293,7 @@ export function EmailAlertsSection() {
             </div>
           </div>
 
-          <div className="px-5 py-3 border-t border-slate-100 dark:border-[#18262C] flex items-center justify-between gap-2 text-[11px]">
+          <div className="px-5 py-3 border-t border-slate-100 dark:border-[#22325A] flex items-center justify-between gap-2 text-[11px]">
             <code className="truncate font-mono text-slate-500 dark:text-slate-400">
               {callbackUri}
             </code>
@@ -318,7 +318,7 @@ export function EmailAlertsSection() {
         </section>
 
         {/* Card 2: Google (Google Chat Webhook · Gmail Desativado) */}
-        <section className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] overflow-hidden flex flex-col justify-between">
+        <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] overflow-hidden flex flex-col justify-between">
           <div>
             <div className="h-1 bg-emerald-600" />
             <div className="p-5 space-y-4">
@@ -354,7 +354,7 @@ export function EmailAlertsSection() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-3 space-y-1.5 text-[11px]">
+              <div className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] p-3 space-y-1.5 text-[11px]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-700 dark:text-slate-200">
                     Espaço Google Chat (chat.googleapis.com)
@@ -376,7 +376,7 @@ export function EmailAlertsSection() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-[#18262C] p-3 space-y-1.5 text-[11px]">
+              <div className="rounded-lg border border-slate-200 dark:border-[#22325A] p-3 space-y-1.5 text-[11px]">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     Google Gmail (OAuth)
@@ -392,14 +392,14 @@ export function EmailAlertsSection() {
             </div>
           </div>
 
-          <div className="px-5 py-3 border-t border-slate-100 dark:border-[#18262C] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="px-5 py-3 border-t border-slate-100 dark:border-[#22325A] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span>Validação estrita HTTPS · chat.googleapis.com</span>
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           </div>
         </section>
 
         {/* Card 3: WhatsApp Business (Cloud API v21 / Gateway) */}
-        <section className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] overflow-hidden flex flex-col justify-between">
+        <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] overflow-hidden flex flex-col justify-between">
           <div>
             <div className="h-1 bg-emerald-500" />
             <div className="p-5 space-y-4">
@@ -438,7 +438,7 @@ export function EmailAlertsSection() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-3 space-y-1.5 text-[11px]">
+              <div className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] p-3 space-y-1.5 text-[11px]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-700 dark:text-slate-200">
                     WhatsApp Cloud API (Meta Graph)
@@ -460,7 +460,7 @@ export function EmailAlertsSection() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-[#18262C] p-3 space-y-1 text-[11px]">
+              <div className="rounded-lg border border-slate-200 dark:border-[#22325A] p-3 space-y-1 text-[11px]">
                 <div className="font-semibold text-slate-700 dark:text-slate-300">
                   Disparo em Interações de Chamados
                 </div>
@@ -471,7 +471,7 @@ export function EmailAlertsSection() {
             </div>
           </div>
 
-          <div className="px-5 py-3 border-t border-slate-100 dark:border-[#18262C] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="px-5 py-3 border-t border-slate-100 dark:border-[#22325A] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span>Alternativa: gateway corporativo (Z-API, Twilio, Evolution)</span>
             <Phone className="w-3.5 h-3.5 text-emerald-500" />
           </div>
@@ -479,7 +479,7 @@ export function EmailAlertsSection() {
       </div>
 
       {/* Disparo Manual Multicanal */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-5 space-y-4">
+      <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Send className="w-4 h-4 text-emerald-500" />
@@ -506,7 +506,7 @@ export function EmailAlertsSection() {
             <select
               value={selectedTicket?.id ?? ''}
               onChange={(e) => setSelectedTicketId(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             >
               {state.tickets.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -525,7 +525,7 @@ export function EmailAlertsSection() {
               onChange={(e) =>
                 setSelectedProvider(e.target.value as AlertDeliveryProvider)
               }
-              className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             >
               <option value="WhatsApp Business">WhatsApp Business</option>
               <option value="Microsoft Teams">Microsoft Teams</option>
@@ -561,7 +561,7 @@ export function EmailAlertsSection() {
                   ? '+5511998004400'
                   : 'plantao@empresa.com'
               }
-              className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
 
@@ -580,8 +580,8 @@ export function EmailAlertsSection() {
       </section>
 
       {/* Regras de Gatilho por Interação nos Chamados */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#18262C]">
+      <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#22325A]">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-emerald-500" />
             <div>
@@ -595,7 +595,7 @@ export function EmailAlertsSection() {
           </div>
         </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-[#18262C]">
+        <div className="divide-y divide-slate-100 dark:divide-[#22325A]">
           {state.emailAlertRules.map((rule) => {
             const ch = rule.channels ?? {
               microsoft365: true,
@@ -631,7 +631,7 @@ export function EmailAlertsSection() {
                           className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
                             active
                               ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                              : 'border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#101A1F] text-slate-400'
+                              : 'border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#15213D] text-slate-400'
                           }`}
                         >
                           {opt.label}
@@ -652,7 +652,7 @@ export function EmailAlertsSection() {
                       })
                     }
                     placeholder="E-mail de alerta"
-                    className="w-full sm:w-52 rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+                    className="w-full sm:w-52 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
                   />
                   <input
                     type="text"
@@ -664,7 +664,7 @@ export function EmailAlertsSection() {
                       })
                     }
                     placeholder="+5511998004400"
-                    className="w-full sm:w-40 rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#101A1F] px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+                    className="w-full sm:w-40 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#15213D] px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -674,7 +674,7 @@ export function EmailAlertsSection() {
                     className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       rule.enabled
                         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                        : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-[#18262C] dark:bg-[#101A1F] dark:text-slate-400'
+                        : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-[#22325A] dark:bg-[#15213D] dark:text-slate-400'
                     }`}
                   >
                     {rule.enabled ? 'Ativo' : 'Pausado'}
@@ -687,8 +687,8 @@ export function EmailAlertsSection() {
       </section>
 
       {/* Histórico Real de Disparos */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-[#18262C] flex items-center justify-between">
+      <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-[#22325A] flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Registro de Alertas Multicanal Enviados
@@ -710,7 +710,7 @@ export function EmailAlertsSection() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   <th className="py-2.5 px-4">Data / Hora</th>
                   <th className="py-2.5 px-4">Chamado</th>
                   <th className="py-2.5 px-4">Evento / Interação</th>
@@ -719,7 +719,7 @@ export function EmailAlertsSection() {
                   <th className="py-2.5 px-4">Situação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#18262C] text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#22325A] text-xs">
                 {state.emailAlertLogs.map((log) => (
                   <tr key={log.id}>
                     <td className="py-3 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
@@ -772,7 +772,7 @@ export function EmailAlertsSection() {
       </section>
 
       {/* Gateway Omnichannel: E-mail Inbound & ChatOps */}
-      <section className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-5 space-y-5">
+      <section className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Mail className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
@@ -792,7 +792,7 @@ export function EmailAlertsSection() {
           {state.chatOpsConnectors.map((conn) => (
             <div
               key={conn.id}
-              className="rounded-lg border border-slate-200 dark:border-[#18262C] p-3.5 space-y-2 text-xs"
+              className="rounded-lg border border-slate-200 dark:border-[#22325A] p-3.5 space-y-2 text-xs"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -804,7 +804,7 @@ export function EmailAlertsSection() {
                   className={`rounded px-2 py-0.5 text-[11px] font-medium border ${
                     conn.enabled
                       ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-[#18262C] dark:bg-[#101A1F]'
+                      : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-[#22325A] dark:bg-[#15213D]'
                   }`}
                 >
                   {conn.enabled ? 'Ativo' : 'Pausado'}
@@ -822,7 +822,7 @@ export function EmailAlertsSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
           {/* Simulador Inbound Email */}
-          <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-4 space-y-3 text-xs">
+          <div className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] p-4 space-y-3 text-xs">
             <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
               <Inbox className="w-4 h-4 text-sky-600" />
               Testar Recebimento de E-mail → Chamado Automático
@@ -832,20 +832,20 @@ export function EmailAlertsSection() {
               value={inboundFrom}
               onChange={(e) => setInboundFrom(e.target.value)}
               placeholder="Remetente"
-              className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-3 py-1.5"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-3 py-1.5"
             />
             <input
               type="text"
               value={inboundSubject}
               onChange={(e) => setInboundSubject(e.target.value)}
               placeholder="Assunto (use [CHM-2026-XXXX] para responder em chamado existente)"
-              className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-3 py-1.5"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-3 py-1.5"
             />
             <textarea
               rows={2}
               value={inboundBody}
               onChange={(e) => setInboundBody(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-3 py-1.5"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-3 py-1.5"
             />
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] text-slate-500">
@@ -874,7 +874,7 @@ export function EmailAlertsSection() {
           </div>
 
           {/* Terminal ChatOps */}
-          <div className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#101A1F] p-4 space-y-3 text-xs">
+          <div className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#15213D] p-4 space-y-3 text-xs">
             <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
               <Terminal className="w-4 h-4 text-cyan-600" />
               Testar Comando ChatOps (Teams / Slack / WhatsApp)
@@ -885,7 +885,7 @@ export function EmailAlertsSection() {
                 onChange={(e) =>
                   setChatProvider(e.target.value as typeof chatProvider)
                 }
-                className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5"
+                className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1.5"
               >
                 <option value="Microsoft Teams">Microsoft Teams</option>
                 <option value="Slack">Slack</option>
@@ -896,7 +896,7 @@ export function EmailAlertsSection() {
                 onClick={() =>
                   setChatCommand('/aprovar CHG-2026-0019 Validado no comitê via ChatOps')
                 }
-                className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1 text-[11px]"
+                className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1 text-[11px]"
               >
                 Exemplo /aprovar
               </button>
@@ -906,7 +906,7 @@ export function EmailAlertsSection() {
               value={chatCommand}
               onChange={(e) => setChatCommand(e.target.value)}
               placeholder="/incidente <descrição> ou /status CHM-2026-0142"
-              className="w-full rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-3 py-2 font-mono"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-3 py-2 font-mono"
             />
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] text-slate-500">

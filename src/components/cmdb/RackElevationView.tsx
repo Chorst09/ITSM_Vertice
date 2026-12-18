@@ -368,7 +368,7 @@ export function RackElevationView({
                                 ? 'bg-red-500 shadow-[0_0_8px_#ef4444]'
                                 : isMaint
                                   ? 'bg-amber-400'
-                                  : 'bg-emerald-400 shadow-[0_0_6px_#10b981]'
+                                  : 'bg-emerald-400 shadow-[0_0_6px_#3B82F6]'
                             }`}
                           />
 

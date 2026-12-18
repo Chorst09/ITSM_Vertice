@@ -451,7 +451,7 @@ export function DependencyTopologyMap({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#10B981]" />
+            <Layers className="w-4 h-4 text-[#3B82F6]" />
             Mapa de Dependências e Impacto em Cascata
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -467,7 +467,7 @@ export function DependencyTopologyMap({
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
               simulateOutage
                 ? 'border-rose-500/70 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                : 'border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] text-slate-700 dark:text-slate-200 hover:border-emerald-500/60'
+                : 'border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0A1222] text-slate-700 dark:text-slate-200 hover:border-emerald-500/60'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -475,13 +475,13 @@ export function DependencyTopologyMap({
           </button>
 
           {/* Modo Camadas vs Racks */}
-          <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#080E11] p-0.5">
+          <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#0A1222] p-0.5">
             <button
               type="button"
               onClick={() => setLayoutMode('layers')}
               className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                 layoutMode === 'layers'
-                  ? 'bg-[#10B981] text-white'
+                  ? 'bg-[#3B82F6] text-white'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -492,7 +492,7 @@ export function DependencyTopologyMap({
               onClick={() => setLayoutMode('racks')}
               className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                 layoutMode === 'racks'
-                  ? 'bg-[#10B981] text-white'
+                  ? 'bg-[#3B82F6] text-white'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -501,7 +501,7 @@ export function DependencyTopologyMap({
           </div>
 
           {/* Controles de Zoom */}
-          <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#080E11] px-1.5 py-1">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0A1222] px-1.5 py-1">
             <button
               type="button"
               onClick={() => setZoomPct((z) => Math.max(70, z - 10))}
@@ -525,7 +525,7 @@ export function DependencyTopologyMap({
               type="button"
               onClick={() => setZoomPct(100)}
               aria-label="Resetar zoom para 100%"
-              className="rounded p-1 text-slate-500 hover:text-[#10B981] dark:text-slate-400"
+              className="rounded p-1 text-slate-500 hover:text-[#3B82F6] dark:text-slate-400"
               title="Restaurar 100%"
             >
               <Maximize2 className="w-3 h-3" />
@@ -536,7 +536,7 @@ export function DependencyTopologyMap({
 
       {/* Filtro por Camada de Hardware */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#080E11] border border-slate-200 dark:border-[#18262C]">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0A1222] border border-slate-200 dark:border-[#22325A]">
           {(
             [
               { id: 'all', label: 'Todos os Nós' },
@@ -553,7 +553,7 @@ export function DependencyTopologyMap({
               onClick={() => setCategoryFilter(f.id)}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ${
                 categoryFilter === f.id
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-[#101A1F] dark:text-[#34D399]'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-[#15213D] dark:text-[#60A5FA]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -564,7 +564,7 @@ export function DependencyTopologyMap({
 
         <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-[#10B981]" />
+            <span className="w-3 h-0.5 bg-[#3B82F6]" />
             Origem / Dependência
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -579,14 +579,14 @@ export function DependencyTopologyMap({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Server className="w-3.5 h-3.5 text-[#10B981]" />
+              <Server className="w-3.5 h-3.5 text-[#3B82F6]" />
               Gabinetes & Racks Físicos no Escopo ({racks.length})
             </span>
             {focusedRackId && (
               <button
                 type="button"
                 onClick={() => setFocusedRackId(null)}
-                className="font-semibold text-[#10B981] hover:underline"
+                className="font-semibold text-[#3B82F6] hover:underline"
               >
                 Mostrar todos os racks
               </button>
@@ -620,10 +620,10 @@ export function DependencyTopologyMap({
                   }}
                   className={`flex items-center gap-3 rounded-xl border p-2.5 text-left transition-colors ${
                     isFocused
-                      ? 'border-[#10B981] bg-emerald-50/70 dark:bg-[#101A1F]'
+                      ? 'border-[#3B82F6] bg-emerald-50/70 dark:bg-[#15213D]'
                       : hasImpactedInside
                         ? 'border-rose-500/60 bg-rose-50/50 dark:bg-rose-950/25'
-                        : 'border-slate-200 dark:border-[#18262C] bg-slate-50/70 dark:bg-[#080E11] hover:border-emerald-500/40'
+                        : 'border-slate-200 dark:border-[#22325A] bg-slate-50/70 dark:bg-[#0A1222] hover:border-emerald-500/40'
                   }`}
                 >
                   <RackCabinetThumbnail
@@ -633,7 +633,7 @@ export function DependencyTopologyMap({
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-[#34D399] truncate">
+                      <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-[#60A5FA] truncate">
                         {rack.code}
                       </span>
                       <span className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
@@ -656,7 +656,7 @@ export function DependencyTopologyMap({
 
       {/* Canvas Interativo com Conexões SVG Bézier + Cartões de Hardware com Imagens */}
       {nodes.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 dark:border-[#22353D] bg-slate-50/80 dark:bg-[#080E11] py-14 px-6 text-center space-y-3">
+        <div className="rounded-xl border border-dashed border-slate-300 dark:border-[#2F4370] bg-slate-50/80 dark:bg-[#0A1222] py-14 px-6 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
             Nenhum equipamento corresponde a este filtro na topologia.
           </p>
@@ -669,13 +669,13 @@ export function DependencyTopologyMap({
               setFocusedRackId(null);
               setCategoryFilter('all');
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] hover:bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white transition-colors"
           >
             Restaurar Mapa Completo
           </button>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-slate-50/90 dark:bg-[#060A0D] overflow-auto max-h-[640px]">
+        <div className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-slate-50/90 dark:bg-[#060B16] overflow-auto max-h-[640px]">
           <div
             style={{
               width: `${canvasWidth * scale}px`,
@@ -700,7 +700,7 @@ export function DependencyTopologyMap({
                     width: `${band.w}px`,
                     height: `${band.h}px`,
                   }}
-                  className="pointer-events-none absolute rounded-xl border border-slate-200/80 dark:border-[#18262C] bg-white/45 dark:bg-[#0B1216]/65 px-3 py-1.5"
+                  className="pointer-events-none absolute rounded-xl border border-slate-200/80 dark:border-[#22325A] bg-white/45 dark:bg-[#0E1830]/65 px-3 py-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">
@@ -743,7 +743,7 @@ export function DependencyTopologyMap({
                     markerHeight="6"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6" />
                   </marker>
                   <marker
                     id="topo-arrow-cascade"
@@ -771,8 +771,8 @@ export function DependencyTopologyMap({
                   const strokeClass = isCascade
                     ? 'stroke-rose-500'
                     : isUpstream
-                      ? 'stroke-[#10B981]'
-                      : 'stroke-slate-300 dark:stroke-[#22353D]';
+                      ? 'stroke-[#3B82F6]'
+                      : 'stroke-slate-300 dark:stroke-[#2F4370]';
 
                   return (
                     <path
@@ -834,12 +834,12 @@ export function DependencyTopologyMap({
                       onMouseLeave={() => setHoveredAssetId(null)}
                       className={`w-full h-full rounded-xl border p-2.5 text-left flex items-center gap-2.5 transition-all shadow-xs ${
                         isSelected
-                          ? 'border-[#10B981] bg-emerald-50/90 dark:bg-[#0D1E19] ring-2 ring-[#10B981]/35'
+                          ? 'border-[#3B82F6] bg-emerald-50/90 dark:bg-[#13234A] ring-2 ring-[#3B82F6]/35'
                           : isCascadeActive
                             ? 'border-rose-500 bg-rose-50/90 dark:bg-[#231015]'
                             : isIncident
                               ? 'border-amber-500/80 bg-amber-50/80 dark:bg-[#1D160C]'
-                              : 'border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] hover:border-emerald-500/50 dark:hover:bg-[#101A1F]'
+                              : 'border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] hover:border-emerald-500/50 dark:hover:bg-[#15213D]'
                       }`}
                     >
                       <HardwareVisualThumbnail
@@ -856,8 +856,8 @@ export function DependencyTopologyMap({
                               isCascadeActive || isIncident
                                 ? 'text-rose-600 dark:text-rose-400'
                                 : isSelected
-                                  ? 'text-emerald-700 dark:text-[#34D399]'
-                                  : 'text-slate-600 dark:text-[#34D399]'
+                                  ? 'text-emerald-700 dark:text-[#60A5FA]'
+                                  : 'text-slate-600 dark:text-[#60A5FA]'
                             }`}
                           >
                             {asset.tag}
@@ -875,7 +875,7 @@ export function DependencyTopologyMap({
 
                         <div className="flex items-center justify-between gap-1 text-[10px] tabular-nums">
                           {isSelected ? (
-                            <span className="font-semibold text-emerald-700 dark:text-[#34D399] truncate">
+                            <span className="font-semibold text-emerald-700 dark:text-[#60A5FA] truncate">
                               Nó Origem
                             </span>
                           ) : isCascadeActive && waveDepth ? (
@@ -912,12 +912,12 @@ export function DependencyTopologyMap({
 
       {/* Resumo Analítico de Ondas de Impacto em Cascata */}
       {selectedAsset && (
-        <div className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-slate-50/80 dark:bg-[#080E11] p-3.5 space-y-3">
+        <div className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-slate-50/80 dark:bg-[#0A1222] p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <div>
                 <span className="text-slate-500 dark:text-slate-400">Origem:</span>{' '}
-                <strong className="font-mono text-slate-900 dark:text-[#34D399]">
+                <strong className="font-mono text-slate-900 dark:text-[#60A5FA]">
                   {selectedAsset.tag}
                 </strong>
               </div>
@@ -950,7 +950,7 @@ export function DependencyTopologyMap({
             <button
               type="button"
               onClick={() => onOpenWorkbench(selectedAsset.id)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#10B981] hover:underline whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B82F6] hover:underline whitespace-nowrap"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               Abrir Engenharia de {selectedAsset.tag}
@@ -958,7 +958,7 @@ export function DependencyTopologyMap({
           </div>
 
           {cascadeSummary.impactedAll.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/70 dark:border-[#18262C]">
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/70 dark:border-[#22325A]">
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 inline-flex items-center gap-1 mr-1">
                 <ArrowDownRight className="w-3.5 h-3.5 text-rose-500" />
                 Impactados downstream:
@@ -968,7 +968,7 @@ export function DependencyTopologyMap({
                   key={dep.id}
                   type="button"
                   onClick={() => onSelectAsset(dep.id)}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#22353D] bg-white dark:bg-[#0B1216] px-2 py-0.5 text-[11px] font-mono text-slate-700 dark:text-slate-200 hover:border-[#10B981]"
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-[#2F4370] bg-white dark:bg-[#0E1830] px-2 py-0.5 text-[11px] font-mono text-slate-700 dark:text-slate-200 hover:border-[#3B82F6]"
                 >
                   <span className="font-bold text-rose-600 dark:text-rose-400">
                     O{cascadeWaves.get(dep.id) ?? 1}
@@ -984,7 +984,7 @@ export function DependencyTopologyMap({
               )}
             </div>
           ) : (
-            <div className="pt-2 border-t border-slate-200/70 dark:border-[#18262C] text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="pt-2 border-t border-slate-200/70 dark:border-[#22325A] text-[11px] text-slate-500 dark:text-slate-400">
               Nenhuma dependência downstream cadastrada para este ativo — folha terminal da árvore.
             </div>
           )}

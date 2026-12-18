@@ -397,7 +397,7 @@ export function FleetTelemetryAreaChart({
                 cy={hovered.yTemp}
                 r="4"
                 fill="#f59e0b"
-                className="stroke-white dark:stroke-[#0B1216]"
+                className="stroke-white dark:stroke-[#0E1830]"
                 strokeWidth="1.8"
               />
             )}
@@ -444,7 +444,7 @@ export function FleetTelemetryAreaChart({
 
       {hovered && (
         <div
-          className="pointer-events-none absolute top-2 z-10 rounded-xl border border-slate-200 dark:border-[#18262C] bg-white/95 px-3.5 py-2.5 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:bg-[#0B1216]/95 dark:text-white"
+          className="pointer-events-none absolute top-2 z-10 rounded-xl border border-slate-200 dark:border-[#22325A] bg-white/95 px-3.5 py-2.5 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:bg-[#0E1830]/95 dark:text-white"
           style={{
             left: `${Math.min(Math.max((hovered.x / width) * 100, 10), 70)}%`,
           }}
@@ -474,7 +474,7 @@ export function FleetTelemetryAreaChart({
       )}
 
       {/* Rodapé interativo de séries */}
-      <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#18262C] flex flex-wrap items-center justify-between gap-3 text-[11px]">
+      <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-3 text-[11px]">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -616,7 +616,7 @@ export function EquipmentResourceColumnsChart({
                 y2={y}
                 stroke="currentColor"
                 strokeDasharray="3 4"
-                className="text-slate-200 dark:text-[#18262C]"
+                className="text-slate-200 dark:text-[#22325A]"
               />
               <text
                 x={padL - 6}
@@ -676,7 +676,7 @@ export function EquipmentResourceColumnsChart({
                 className={
                   isHover
                     ? 'fill-cyan-500/[0.08]'
-                    : 'fill-slate-100/50 dark:fill-[#101A1F]/65'
+                    : 'fill-slate-100/50 dark:fill-[#15213D]/65'
                 }
               />
 
@@ -780,14 +780,14 @@ export function EquipmentResourceColumnsChart({
             cy={pt.y}
             r={hoveredIdx === idx ? 4.5 : 3}
             fill="#fbbf24"
-            className="stroke-white dark:stroke-[#0B1216] pointer-events-none"
+            className="stroke-white dark:stroke-[#0E1830] pointer-events-none"
             strokeWidth="1.5"
           />
         ))}
       </svg>
 
       {/* Detalhe interativo do equipamento focado */}
-      <div className="pt-2 border-t border-slate-100 dark:border-[#18262C] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="pt-2 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-xs bg-cyan-400" />
@@ -866,7 +866,7 @@ export function LatencyLoadScatterChart({
           ? '#f43f5e'
           : health.level === 'warning'
             ? '#f59e0b'
-            : '#10b981';
+            : '#3B82F6';
 
       return { asset, cpu, lat, health, x, y, radius, color };
     });
@@ -914,7 +914,7 @@ export function LatencyLoadScatterChart({
                 y2={padT + plotH}
                 stroke="currentColor"
                 strokeDasharray="3 3"
-                className="text-slate-200 dark:text-[#18262C]"
+                className="text-slate-200 dark:text-[#22325A]"
               />
               <text
                 x={x}
@@ -942,7 +942,7 @@ export function LatencyLoadScatterChart({
                 y2={y}
                 stroke="currentColor"
                 strokeDasharray="3 3"
-                className="text-slate-200 dark:text-[#18262C]"
+                className="text-slate-200 dark:text-[#22325A]"
               />
               <text
                 x={padL - 6}
@@ -977,7 +977,7 @@ export function LatencyLoadScatterChart({
                 fillOpacity={0.85}
                 stroke="#ffffff"
                 strokeWidth={isHover ? 2 : 1.2}
-                filter={isHover || pt.color !== '#10b981' ? `url(#${uid}-glow)` : undefined}
+                filter={isHover || pt.color !== '#3B82F6' ? `url(#${uid}-glow)` : undefined}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: 0.35, delay: idx * 0.015 }}
@@ -1001,12 +1001,12 @@ export function LatencyLoadScatterChart({
 
       {hovered && (
         <div
-          className="pointer-events-none absolute top-2 z-10 rounded-xl border border-slate-200 dark:border-[#18262C] bg-white/95 px-3 py-2 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:bg-[#0B1216]/95 dark:text-white"
+          className="pointer-events-none absolute top-2 z-10 rounded-xl border border-slate-200 dark:border-[#22325A] bg-white/95 px-3 py-2 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:bg-[#0E1830]/95 dark:text-white"
           style={{
             left: `${Math.min(Math.max((hovered.x / width) * 100, 10), 66)}%`,
           }}
         >
-          <div className="font-mono font-bold text-emerald-700 dark:text-[#34D399]">
+          <div className="font-mono font-bold text-emerald-700 dark:text-[#60A5FA]">
             {hovered.asset.tag}
           </div>
           <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate max-w-[180px]">
@@ -1018,7 +1018,7 @@ export function LatencyLoadScatterChart({
         </div>
       )}
 
-      <div className="pt-2 border-t border-slate-100 dark:border-[#18262C] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+      <div className="pt-2 border-t border-slate-100 dark:border-[#22325A] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />

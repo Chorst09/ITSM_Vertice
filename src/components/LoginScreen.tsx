@@ -89,11 +89,11 @@ export function LoginScreen({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EEF4F6] text-slate-900 dark:bg-[#060A0D] dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-transparent text-slate-900 dark:text-slate-100">
       {/* Barra superior discreta */}
-      <header className="px-6 py-4 flex items-center justify-between border-b border-slate-200/80 dark:border-[#18262C] bg-white/85 dark:bg-[#080E11]/95 backdrop-blur-md">
+      <header className="px-6 py-4 flex items-center justify-between border-b border-slate-200/80 dark:border-[#22325A] bg-white/70 dark:bg-[#0A1222]/55 backdrop-blur-xl">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#34D399] to-[#059669] flex items-center justify-center text-white font-display font-bold text-sm shadow-[0_4px_12px_-4px_rgba(16,185,129,0.45)]">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#60A5FA] to-[#2563EB] flex items-center justify-center text-white font-display font-bold text-sm shadow-[0_4px_12px_-4px_rgba(59,130,246,0.45)]">
             V
           </div>
           <div>
@@ -130,7 +130,7 @@ export function LoginScreen({
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Painel de arquitetura RBAC e escopo multi-empresa */}
-          <section className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm">
+          <section className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 <ShieldCheck className="w-4 h-4" />
@@ -188,7 +188,7 @@ export function LoginScreen({
           </section>
 
           {/* Card de Login / Configuração Inicial Master */}
-          <section className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-6 sm:p-8 flex flex-col justify-center shadow-lg">
+          <section className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-6 sm:p-8 flex flex-col justify-center shadow-lg">
             {masterSetupRequired && (
               <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 p-1 text-xs font-semibold">
                 <button
@@ -329,7 +329,7 @@ export function LoginScreen({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-xl bg-[#10B981] hover:bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 shadow-[0_4px_14px_-4px_rgba(16,185,129,0.5)]"
+                  className="w-full rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 shadow-[0_4px_14px_-4px_rgba(59,130,246,0.5)]"
                 >
                   {submitting
                     ? 'Configurando Acesso Master...'
@@ -412,7 +412,7 @@ export function LoginScreen({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-xl bg-[#10B981] hover:bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 shadow-[0_4px_14px_-4px_rgba(16,185,129,0.5)]"
+                  className="w-full rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 shadow-[0_4px_14px_-4px_rgba(59,130,246,0.5)]"
                 >
                   {submitting ? 'Autenticando...' : 'Entrar no Sistema'}
                 </button>

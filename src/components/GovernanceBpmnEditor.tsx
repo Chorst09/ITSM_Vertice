@@ -698,9 +698,9 @@ export function GovernanceBpmnEditor({
       )}
 
       {/* Moldura Principal Inspirada no Print BPMN */}
-      <div className="rounded-xl border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] overflow-hidden shadow-sm">
+      <div className="rounded-xl border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] overflow-hidden shadow-sm">
         {/* Cabeçalho Grafite Profundo */}
-        <div className="bg-[#080E11] dark:bg-[#060A0D] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 dark:border-[#18262C]">
+        <div className="bg-[#080E11] dark:bg-[#060B16] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 dark:border-[#22325A]">
           <div className="space-y-1 min-w-0">
             <div className="text-[10px] font-semibold tracking-wider uppercase text-cyan-300/90">
               VÉRTICE ITSM / ARQUITETURA DE PROCESSOS
@@ -781,7 +781,7 @@ export function GovernanceBpmnEditor({
         </div>
 
         {/* Faixa de Legenda & Instruções */}
-        <div className="bg-slate-50 dark:bg-[#101A1F] border-b border-slate-200 dark:border-[#18262C] px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px]">
+        <div className="bg-slate-50 dark:bg-[#15213D] border-b border-slate-200 dark:border-[#22325A] px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px]">
           <div className="flex flex-wrap items-center gap-4 text-slate-700 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5">
               <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -815,7 +815,7 @@ export function GovernanceBpmnEditor({
         </div>
 
         {/* Barra de Ferramentas de Navegação & Construção BPMN */}
-        <div className="bg-[#080E11] dark:bg-[#060A0D] border-b border-slate-800 dark:border-[#18262C] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[#080E11] dark:bg-[#060B16] border-b border-slate-800 dark:border-[#22325A] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           {/* Esquerda: Navegação & Modos */}
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -956,7 +956,7 @@ export function GovernanceBpmnEditor({
           onPointerMove={handleCanvasPointerMove}
           onPointerUp={handleCanvasPointerUp}
           onPointerLeave={handleCanvasPointerUp}
-          className={`relative overflow-auto bg-slate-100 dark:bg-[#060A0D] ${
+          className={`relative overflow-auto bg-slate-100 dark:bg-[#060B16] ${
             panMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
           }`}
           style={{ maxHeight: '620px' }}
@@ -968,7 +968,7 @@ export function GovernanceBpmnEditor({
             }}
           >
             <div
-              className="relative origin-top-left select-none bg-white dark:bg-[#0B1216]"
+              className="relative origin-top-left select-none bg-white dark:bg-[#0E1830]"
               style={{
                 width: `${LANE_HEADER_WIDTH + CANVAS_WIDTH}px`,
                 height: `${totalHeight}px`,
@@ -992,8 +992,8 @@ export function GovernanceBpmnEditor({
                     <div
                       className={`shrink-0 border-r border-slate-300 dark:border-slate-700 flex flex-col items-center justify-between py-3 px-3 text-center transition-colors ${
                         isSelectedLane
-                          ? 'bg-emerald-100/80 dark:bg-[#15242B]'
-                          : 'bg-[#E6EEF7] dark:bg-[#101A1F]'
+                          ? 'bg-emerald-100/80 dark:bg-[#1D2B4D]'
+                          : 'bg-[#E6EEF7] dark:bg-[#15213D]'
                       }`}
                       style={{ width: `${LANE_HEADER_WIDTH}px` }}
                     >
@@ -1228,7 +1228,7 @@ export function GovernanceBpmnEditor({
                         <div
                           className={`p-0.5 rounded-lg transition-shadow ${
                             isSelected || isConnectSource
-                              ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-white dark:ring-offset-[#0B1216]'
+                              ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-white dark:ring-offset-[#0E1830]'
                               : ''
                           }`}
                         >
@@ -1261,7 +1261,7 @@ export function GovernanceBpmnEditor({
                             className="mt-1 w-28 rounded border border-cyan-500 bg-white px-1.5 py-0.5 text-center text-[11px] font-semibold text-slate-900"
                           />
                         ) : (
-                          <div className="mt-0.5 max-w-[120px] text-center text-[11px] font-semibold text-slate-800 dark:text-slate-100 leading-tight bg-white/85 dark:bg-[#0B1216]/90 px-1 rounded">
+                          <div className="mt-0.5 max-w-[120px] text-center text-[11px] font-semibold text-slate-800 dark:text-slate-100 leading-tight bg-white/85 dark:bg-[#0E1830]/90 px-1 rounded">
                             {node.label}
                           </div>
                         )}
@@ -1273,7 +1273,7 @@ export function GovernanceBpmnEditor({
                         <div
                           className={`rounded-lg transition-shadow ${
                             isSelected || isConnectSource
-                              ? 'ring-2 ring-[#34D399] ring-offset-2 ring-offset-white dark:ring-offset-[#0B1216]'
+                              ? 'ring-2 ring-[#60A5FA] ring-offset-2 ring-offset-white dark:ring-offset-[#0E1830]'
                               : ''
                           }`}
                         >
@@ -1304,7 +1304,7 @@ export function GovernanceBpmnEditor({
                             className="mt-1 w-28 rounded border border-amber-500 bg-white px-1.5 py-0.5 text-center text-[11px] font-semibold text-slate-900"
                           />
                         ) : (
-                          <div className="mt-0.5 max-w-[118px] text-center text-[11px] font-semibold text-slate-800 dark:text-slate-100 leading-tight bg-white/85 dark:bg-[#101A1F]/90 px-1 rounded">
+                          <div className="mt-0.5 max-w-[118px] text-center text-[11px] font-semibold text-slate-800 dark:text-slate-100 leading-tight bg-white/85 dark:bg-[#15213D]/90 px-1 rounded">
                             {node.label}
                           </div>
                         )}
@@ -1558,7 +1558,7 @@ export function GovernanceBpmnEditor({
           aria-modal="true"
           aria-label="Criar Novo Diagrama BPMN"
         >
-          <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white dark:border-[#18262C] dark:bg-[#0B1216] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white dark:border-[#22325A] dark:bg-[#0E1830] shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <GitBranch className="w-4 h-4 text-cyan-500" />

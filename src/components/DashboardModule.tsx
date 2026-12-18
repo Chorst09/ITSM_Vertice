@@ -300,7 +300,7 @@ export function DashboardModule({
         { type: 'incident', color: '#f43f5e', gradientTo: '#dc2626' },
         { type: 'request', color: '#22d3ee', gradientTo: '#3b82f6' },
         { type: 'problem', color: '#fbbf24', gradientTo: '#ea580c' },
-        { type: 'change', color: '#34d399', gradientTo: '#0d9488' },
+        { type: 'change', color: '#60A5FA', gradientTo: '#0d9488' },
       ] as { type: TicketType; color: string; gradientTo: string }[]
     ).map((item) => ({
       id: item.type,
@@ -405,8 +405,8 @@ export function DashboardModule({
         label: TICKET_STATUS_LABELS.in_progress,
         shortLabel: 'Atend.',
         count: preStatusTickets.filter((t) => t.status === 'in_progress').length,
-        color: '#34d399',
-        gradientTo: '#059669',
+        color: '#60A5FA',
+        gradientTo: '#2563EB',
         avgTimeLabel: '1h45',
       },
       {
@@ -459,7 +459,7 @@ export function DashboardModule({
         label: 'No Prazo',
         detail: 'Dentro da janela contratada',
         count: onTrackCount,
-        color: '#10b981',
+        color: '#3B82F6',
         gradientTo: '#22d3ee',
       },
       {
@@ -502,12 +502,12 @@ export function DashboardModule({
         { type: 'switch', color: '#2dd4bf', gradientTo: '#0f766e' },
         { type: 'firewall', color: '#f43f5e', gradientTo: '#e11d48' },
         { type: 'database', color: '#fbbf24', gradientTo: '#ea580c' },
-        { type: 'network', color: '#34d399', gradientTo: '#0d9488' },
+        { type: 'network', color: '#60A5FA', gradientTo: '#0d9488' },
         { type: 'access_point', color: '#06b6d4', gradientTo: '#0891b2' },
         { type: 'notebook', color: '#60a5fa', gradientTo: '#3b82f6' },
         { type: 'desktop', color: '#4f46e5', gradientTo: '#4338ca' },
         { type: 'tablet', color: '#c084fc', gradientTo: '#9333ea' },
-        { type: 'monitor', color: '#10b981', gradientTo: '#059669' },
+        { type: 'monitor', color: '#3B82F6', gradientTo: '#2563EB' },
         { type: 'printer', color: '#fb923c', gradientTo: '#ea580c' },
         { type: 'workstation', color: '#64748b', gradientTo: '#475569' },
       ] as const
@@ -706,7 +706,7 @@ export function DashboardModule({
     const presetCoords = [
       { uf: 'SP', city: 'São Paulo', x: 158, y: 176, color: '#22d3ee' },
       { uf: 'RJ', city: 'Rio de Janeiro', x: 176, y: 174, color: '#fbbf24' },
-      { uf: 'PR', city: 'Curitiba', x: 146, y: 194, color: '#34d399' },
+      { uf: 'PR', city: 'Curitiba', x: 146, y: 194, color: '#60A5FA' },
       { uf: 'BA', city: 'Salvador', x: 196, y: 118, color: '#a78bfa' },
     ];
     return state.clients.slice(0, 4).map((cli, idx) => {
@@ -826,7 +826,7 @@ export function DashboardModule({
           <div
             role="radiogroup"
             aria-label="Período de análise"
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-[#18262C] dark:bg-[#0B1216]"
+            className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-[#22325A] dark:bg-[#0E1830]"
           >
             {(
               [
@@ -856,7 +856,7 @@ export function DashboardModule({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-300 dark:border-[#18262C] dark:bg-[#0B1216] dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-300 dark:border-[#22325A] dark:bg-[#0E1830] dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             Exportar CSV
@@ -999,7 +999,7 @@ export function DashboardModule({
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
                 chip.active
                   ? 'border-rose-300 bg-rose-50 dark:border-rose-500/40 dark:bg-rose-500/10'
-                  : 'border-slate-200 bg-white hover:border-slate-300 dark:border-[#18262C] dark:bg-[#0B1216] dark:hover:border-slate-600'
+                  : 'border-slate-200 bg-white hover:border-slate-300 dark:border-[#22325A] dark:bg-[#0E1830] dark:hover:border-slate-600'
               }`}
             >
               <ChipIcon className={`h-3.5 w-3.5 ${toneClass}`} />
@@ -1024,7 +1024,7 @@ export function DashboardModule({
         <div
           role="tablist"
           aria-label="Modelos de Dashboard"
-          className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#0B1216] border border-slate-200 dark:border-[#18262C]"
+          className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#0E1830] border border-slate-200 dark:border-[#22325A]"
         >
           {(
             [
@@ -1044,7 +1044,7 @@ export function DashboardModule({
                 onClick={() => setPerspective(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-[#10B981] text-white shadow-xs'
+                    ? 'bg-[#3B82F6] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
@@ -1067,7 +1067,7 @@ export function DashboardModule({
             onChange={(e) =>
               setTypeFilter(e.target.value as TicketType | 'all')
             }
-            className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#34D399] focus:outline-none"
+            className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#60A5FA] focus:outline-none"
           >
             <option value="all">Todos os Tipos</option>
             <option value="incident">Incidentes</option>
@@ -1082,7 +1082,7 @@ export function DashboardModule({
             onChange={(e) =>
               setPriorityFilter(e.target.value as PriorityLevel | 'all')
             }
-            className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#34D399] focus:outline-none"
+            className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#60A5FA] focus:outline-none"
           >
             <option value="all">Todas Prioridades</option>
             <option value="P1">P1 · Crítica</option>
@@ -1095,7 +1095,7 @@ export function DashboardModule({
             aria-label="Filtrar por camada de suporte"
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value as TierFilter)}
-            className="rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#34D399] focus:outline-none"
+            className="rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-[#60A5FA] focus:outline-none"
           >
             <option value="all">Camadas (N1–N3)</option>
             <option value="grp-n1">N1 · Service Desk</option>
@@ -1107,14 +1107,14 @@ export function DashboardModule({
           <div
             role="group"
             aria-label="Modo de gráfico"
-            className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#18262C] bg-white dark:bg-[#0B1216] p-0.5"
+            className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#22325A] bg-white dark:bg-[#0E1830] p-0.5"
           >
             <button
               type="button"
               onClick={() => setChartMode('area')}
               className={`rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap ${
                 chartMode === 'area'
-                  ? 'bg-[#10B981] text-white'
+                  ? 'bg-[#3B82F6] text-white'
                   : 'text-slate-500 dark:text-slate-300'
               }`}
             >
@@ -1238,7 +1238,7 @@ export function DashboardModule({
                       className={`rounded-md px-2 py-1 text-[11px] font-medium border transition-colors whitespace-nowrap shrink-0 ${
                         includeResolvedInSlaChart
                           ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300'
-                          : 'border-slate-200 dark:border-[#18262C] text-slate-600 dark:text-slate-300 hover:border-cyan-400/50'
+                          : 'border-slate-200 dark:border-[#22325A] text-slate-600 dark:text-slate-300 hover:border-cyan-400/50'
                       }`}
                     >
                       {includeResolvedInSlaChart
@@ -1273,7 +1273,7 @@ export function DashboardModule({
                         Comparativo por faixa ou prioridade P1–P4
                       </p>
                     </div>
-                    <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#18262C] bg-slate-50 dark:bg-[#080E11] p-0.5 shrink-0">
+                    <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#22325A] bg-slate-50 dark:bg-[#0A1222] p-0.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => setSlaBreakdownView('status')}
@@ -1425,7 +1425,7 @@ export function DashboardModule({
                       )
                     }
                   />
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#18262C] flex items-center justify-between gap-2 text-[11px]">
+                  <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#22325A] flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                       FCR {metrics.fcrRate}% · TMO {metrics.avgMinutes}m · {metrics.pendingCab} CAB
                     </span>
@@ -1490,7 +1490,7 @@ export function DashboardModule({
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#18262C] py-2.5 tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#22325A] py-2.5 tabular-nums">
                     <div>
                       <div className="text-sm font-bold text-slate-900 dark:text-white">
                         {metrics.byGroup[0]?.activeCount ?? 0}
@@ -1548,7 +1548,7 @@ export function DashboardModule({
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#18262C] py-2.5 tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#22325A] py-2.5 tabular-nums">
                     <div>
                       <div className="text-sm font-bold text-slate-900 dark:text-white">
                         {metrics.byGroup[1]?.activeCount ?? 0}
@@ -1577,7 +1577,7 @@ export function DashboardModule({
                   <div className="flex items-center justify-between">
                     <MiniSparkline
                       data={[5, 4, 6, 7, 5, Math.max(metrics.byGroup[1]?.totalCount ?? 2, 1)]}
-                      color="#34d399"
+                      color="#60A5FA"
                       height={22}
                     />
                     <button
@@ -1606,7 +1606,7 @@ export function DashboardModule({
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#18262C] py-2.5 tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#22325A] py-2.5 tabular-nums">
                     <div>
                       <div className="text-sm font-bold text-slate-900 dark:text-white">
                         {metrics.byGroup[2]?.activeCount ?? 0}
@@ -1664,7 +1664,7 @@ export function DashboardModule({
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#18262C] py-2.5 tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#22325A] py-2.5 tabular-nums">
                     <div>
                       <div className="text-sm font-bold text-slate-900 dark:text-white">
                         {state.clients.length}
@@ -1722,7 +1722,7 @@ export function DashboardModule({
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#18262C] py-2.5 tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 text-center border-y border-slate-100 dark:border-[#22325A] py-2.5 tabular-nums">
                     <div>
                       <div className="text-sm font-bold text-slate-900 dark:text-white">
                         {state.catalog.length}
@@ -1923,7 +1923,7 @@ export function DashboardModule({
                     chartMode={chartMode}
                     showTarget={showSlaTarget}
                   />
-                  <div className="pt-4 border-t border-slate-100 dark:border-[#18262C]">
+                  <div className="pt-4 border-t border-slate-100 dark:border-[#22325A]">
                     <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-3">
                       Comparativo de SLA por Empresa Cliente
                     </h3>
@@ -2112,7 +2112,7 @@ export function DashboardModule({
                   </span>
                 </div>
 
-                <div className="divide-y divide-slate-100 dark:divide-[#18262C]">
+                <div className="divide-y divide-slate-100 dark:divide-[#22325A]">
                   {(() => {
                     const agents = state.users.filter(
                       (u) => u.role !== 'requester'
@@ -2165,7 +2165,7 @@ export function DashboardModule({
                               </div>
                             </div>
                           </div>
-                          <div className="h-1.5 w-full rounded-md bg-slate-100 dark:bg-[#101A1F] overflow-hidden">
+                          <div className="h-1.5 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden">
                             <div
                               className="h-full rounded-md bg-gradient-to-r from-cyan-400 to-blue-600"
                               style={{
@@ -2211,8 +2211,8 @@ export function DashboardModule({
                   </span>
                 </div>
                 <CmdbCostBreakdown items={metrics.costByType} />
-                <div className="pt-3 border-t border-slate-100 dark:border-[#18262C] grid grid-cols-3 gap-3 text-center tabular-nums">
-                  <div className="rounded-xl bg-slate-50/80 dark:bg-[#101A1F]/80 p-3">
+                <div className="pt-3 border-t border-slate-100 dark:border-[#22325A] grid grid-cols-3 gap-3 text-center tabular-nums">
+                  <div className="rounded-xl bg-slate-50/80 dark:bg-[#15213D]/80 p-3">
                     <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                       {scopedAssets.filter((a) => a.status === 'production').length}
                     </div>
@@ -2220,7 +2220,7 @@ export function DashboardModule({
                       ICs Operacionais
                     </div>
                   </div>
-                  <div className="rounded-xl bg-slate-50/80 dark:bg-[#101A1F]/80 p-3">
+                  <div className="rounded-xl bg-slate-50/80 dark:bg-[#15213D]/80 p-3">
                     <div className="text-base font-bold text-amber-600 dark:text-amber-400 font-mono">
                       {scopedAssets.filter((a) => a.status === 'maintenance').length}
                     </div>
@@ -2228,7 +2228,7 @@ export function DashboardModule({
                       Em Manutenção
                     </div>
                   </div>
-                  <div className="rounded-xl bg-slate-50/80 dark:bg-[#101A1F]/80 p-3">
+                  <div className="rounded-xl bg-slate-50/80 dark:bg-[#15213D]/80 p-3">
                     <div className="text-base font-bold text-rose-600 dark:text-rose-400 font-mono">
                       {scopedAssets.filter((a) => a.status === 'incident').length}
                     </div>
@@ -2245,7 +2245,7 @@ export function DashboardModule({
 
       {/* 5. Fila de Risco SLA em Tempo Real */}
       <div className="luminous-card luminous-slate overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-[#18262C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-[#22325A]">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               Radar de SLA e Prioridade Operacional
@@ -2258,7 +2258,7 @@ export function DashboardModule({
             <div
               role="tablist"
               aria-label="Filtrar fila por situação de SLA"
-              className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 dark:bg-[#080E11] p-1 border border-slate-200 dark:border-[#18262C]"
+              className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 dark:bg-[#0A1222] p-1 border border-slate-200 dark:border-[#22325A]"
             >
               {(
                 [
@@ -2300,7 +2300,7 @@ export function DashboardModule({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-[#18262C] text-[11px] font-semibold text-slate-500 dark:text-slate-300 bg-slate-50/70 dark:bg-[#080E11]/70">
+                <tr className="border-b border-slate-200 dark:border-[#22325A] text-[11px] font-semibold text-slate-500 dark:text-slate-300 bg-slate-50/70 dark:bg-[#0A1222]/70">
                   <th className="py-2.5 px-4">Código</th>
                   <th className="py-2.5 px-4">Assunto</th>
                   <th className="py-2.5 px-4">Prioridade</th>
@@ -2309,7 +2309,7 @@ export function DashboardModule({
                   <th className="py-2.5 px-4 text-right">SLA Resolução</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#18262C] text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#22325A] text-xs">
                 {filteredRiskQueue.slice(0, 6).map(({ ticket, sla }) => {
                   const assignee = state.users.find(
                     (u) => u.id === ticket.assigneeId
@@ -2318,7 +2318,7 @@ export function DashboardModule({
                     <tr
                       key={ticket.id}
                       onClick={() => onSelectTicket(ticket.id)}
-                      className="hover:bg-slate-50 dark:hover:bg-[#101A1F]/70 cursor-pointer transition-colors"
+                      className="hover:bg-slate-50 dark:hover:bg-[#15213D]/70 cursor-pointer transition-colors"
                     >
                       <td className="py-3 px-4 font-mono font-medium text-slate-700 dark:text-cyan-300 tabular-nums whitespace-nowrap">
                         {ticket.code}
@@ -2367,7 +2367,7 @@ export function DashboardModule({
 
       {/* 6. Saúde da Carteira de Clientes & Contratos (MSP) */}
       <section className="luminous-card luminous-slate overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-[#18262C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-[#22325A]">
           <div className="flex items-center gap-2.5">
             <Building2 className="w-4 h-4 text-cyan-500 shrink-0" />
             <div>
@@ -2391,7 +2391,7 @@ export function DashboardModule({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-[#18262C] text-[11px] font-semibold text-slate-500 dark:text-slate-300 bg-slate-50/70 dark:bg-[#080E11]/70">
+              <tr className="border-b border-slate-200 dark:border-[#22325A] text-[11px] font-semibold text-slate-500 dark:text-slate-300 bg-slate-50/70 dark:bg-[#0A1222]/70">
                 <th className="py-2.5 px-4">Cliente</th>
                 <th className="py-2.5 px-4">Nível de Serviço</th>
                 <th className="py-2.5 px-4">Contrato Vigente</th>
@@ -2400,7 +2400,7 @@ export function DashboardModule({
                 <th className="py-2.5 px-4 text-right">Chamados / SLA</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#18262C] text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#22325A] text-xs">
               {portfolioRows.map(
                 ({
                   client,
@@ -2421,8 +2421,8 @@ export function DashboardModule({
                       }
                       className={`cursor-pointer transition-colors ${
                         isFocused
-                          ? 'bg-sky-50/70 dark:bg-[#101A1F]'
-                          : 'hover:bg-slate-50 dark:hover:bg-[#101A1F]/70'
+                          ? 'bg-sky-50/70 dark:bg-[#15213D]'
+                          : 'hover:bg-slate-50 dark:hover:bg-[#15213D]/70'
                       }`}
                     >
                       <td className="py-3 px-4">
@@ -2465,7 +2465,7 @@ export function DashboardModule({
                               </span>
                               <span>{hoursPct}%</span>
                             </div>
-                            <div className="h-1.5 w-full rounded-md bg-slate-100 dark:bg-[#101A1F] overflow-hidden">
+                            <div className="h-1.5 w-full rounded-md bg-slate-100 dark:bg-[#15213D] overflow-hidden">
                               <div
                                 className={`h-full bg-gradient-to-r ${
                                   hoursPct >= 90
@@ -2543,7 +2543,7 @@ export function DashboardModule({
                   key={asset.id}
                   type="button"
                   onClick={() => onNavigateModule('cmdb')}
-                  className="text-left rounded-xl border border-slate-200 dark:border-[#18262C] bg-slate-50/80 dark:bg-[#080E11]/75 p-3.5 hover:border-cyan-400/60 transition-colors"
+                  className="text-left rounded-xl border border-slate-200 dark:border-[#22325A] bg-slate-50/80 dark:bg-[#0A1222]/75 p-3.5 hover:border-cyan-400/60 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-cyan-400/80">
                     <span>{asset.tag}</span>

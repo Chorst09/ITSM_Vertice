@@ -67,7 +67,7 @@ const PROTOCOL_COLORS: Record<
 > = {
   snmp: { color: '#06b6d4', gradientTo: '#0284c7' },
   prometheus_exporter: { color: '#8b5cf6', gradientTo: '#6366f1' },
-  agent: { color: '#10b981', gradientTo: '#059669' },
+  agent: { color: '#3B82F6', gradientTo: '#2563EB' },
   icmp_tcp_http: { color: '#f59e0b', gradientTo: '#d97706' },
 };
 
@@ -288,7 +288,7 @@ export function MonitoringModule({
         label: 'Nominais',
         detail: 'Dentro de todos os thresholds',
         count: nominal,
-        color: '#10b981',
+        color: '#3B82F6',
         gradientTo: '#22d3ee',
       },
       {
@@ -498,7 +498,7 @@ export function MonitoringModule({
               type="button"
               disabled={batchRunning || filteredAssets.length === 0}
               onClick={handleBatchProbe}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#10B981] hover:bg-[#059669] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60 whitespace-nowrap shadow-xs"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60 whitespace-nowrap shadow-xs"
             >
               {batchRunning ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -720,7 +720,7 @@ export function MonitoringModule({
           </div>
           <MiniSparkline
             data={[96, 98, 94, 97, 95, summary.reachabilityPct]}
-            color="#10b981"
+            color="#3B82F6"
             endColor="#06b6d4"
           />
         </div>

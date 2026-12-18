@@ -70,7 +70,7 @@ function Sparkline({ data, label }: { data: number[]; label: string }) {
         cx={last.x}
         cy={last.y}
         r={4}
-        className="fill-emerald-500 stroke-white dark:fill-emerald-400 dark:stroke-[#0B1216]"
+        className="fill-emerald-500 stroke-white dark:fill-emerald-400 dark:stroke-[#0E1830]"
         strokeWidth={2}
       />
     </svg>
@@ -116,7 +116,7 @@ export function KpiStatTile({
   return (
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
-      className={`group flex h-full flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#18262C] dark:bg-[#0B1216] ${
+      className={`kpi-tile group flex h-full flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#22325A] dark:bg-[#0E1830] ${
         onClick
           ? 'cursor-pointer transition-colors hover:border-emerald-300 dark:hover:border-emerald-500/40'
           : ''
@@ -124,7 +124,7 @@ export function KpiStatTile({
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-[13px] font-medium text-slate-600 dark:text-slate-300">{label}</span>
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500 group-hover:text-emerald-600 dark:bg-white/5 dark:text-slate-400 dark:group-hover:text-emerald-400">
+        <span className="kpi-tile__icon inline-flex h-8 w-8 items-center justify-center rounded-lg">
           <Icon className="h-4 w-4" />
         </span>
       </div>
